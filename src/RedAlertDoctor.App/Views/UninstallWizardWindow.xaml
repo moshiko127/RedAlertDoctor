@@ -6,6 +6,7 @@
         ResizeMode="NoResize"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource BgInkBrush}"
+        Foreground="{DynamicResource ClinicalWhiteBrush}"
         Icon="/Assets/red_alert_doctor.ico">
     <Grid Margin="20">
         <Grid.RowDefinitions>

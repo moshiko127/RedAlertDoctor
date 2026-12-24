@@ -121,7 +121,6 @@
     </DrawingImage>
 
     <Style TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{DynamicResource ClinicalWhiteBrush}" />
         <Setter Property="FontFamily" Value="Segoe UI" />
     </Style>
 

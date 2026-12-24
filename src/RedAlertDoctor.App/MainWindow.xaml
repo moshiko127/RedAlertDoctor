@@ -6,6 +6,7 @@
         MinWidth="980" MinHeight="620"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource BgInkBrush}"
+        Foreground="{DynamicResource ClinicalWhiteBrush}"
         Icon="/Assets/red_alert_doctor.ico">
 
     <Grid>

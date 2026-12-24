@@ -5,6 +5,7 @@
         Width="740" Height="470"
         WindowStartupLocation="CenterOwner"
         Background="{DynamicResource BgInkBrush}"
+        Foreground="{DynamicResource ClinicalWhiteBrush}"
         Icon="/Assets/red_alert_doctor.ico">
     <Grid Margin="16">
         <Grid.RowDefinitions>
