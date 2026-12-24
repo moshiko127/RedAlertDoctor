@@ -23,15 +23,24 @@ public sealed record ThemeOptionItem(AppThemeMode Mode, string DisplayName)
 
 public sealed class IssueDisplayItem
 {
-    public required DiagnosticIssue Source { get; init; }
-    public string Category => Source.Category;
-    public string Title => Source.Title;
-    public string Finding => Source.Finding;
-    public string Explanation => Source.Explanation;
-    public string? PrimaryFixLabel => Source.RequiresElevation && Source.PrimaryFixLabel is not null
-        ? "🛡 " + Source.PrimaryFixLabel
-        : Source.PrimaryFixLabel;
-    public string? SecondaryFixLabel => Source.SecondaryFixLabel;
+    private readonly LocalizedIssueText _loc;
+
+    public DiagnosticIssue Source { get; }
+
+    public IssueDisplayItem(DiagnosticIssue source)
+    {
+        Source = source;
+        _loc = DiagnosticLocalizer.LocalizeIssue(source, ThemeAndLocalizationManager.ActiveLanguage);
+    }
+
+    public string Category => _loc.Category;
+    public string Title => _loc.Title;
+    public string Finding => _loc.Finding;
+    public string Explanation => _loc.Explanation;
+    public string? PrimaryFixLabel => Source.RequiresElevation && _loc.PrimaryFixLabel is not null
+        ? "🛡 " + _loc.PrimaryFixLabel
+        : _loc.PrimaryFixLabel;
+    public string? SecondaryFixLabel => _loc.SecondaryFixLabel;
     public Visibility HasPrimaryFix => string.IsNullOrWhiteSpace(Source.PrimaryFixId) ? Visibility.Collapsed : Visibility.Visible;
     public Visibility HasSecondaryFix => string.IsNullOrWhiteSpace(Source.SecondaryFixId) ? Visibility.Collapsed : Visibility.Visible;
 
@@ -67,9 +76,9 @@ public sealed class ProfileDisplayItem
 {
     public required ProfileInfo Source { get; init; }
     public string Name => Source.Name;
-    public string NetworkTag => Source.NetworkTag;
-    public string Resolution => Source.Resolution;
-    public string CampaignSummary => Source.Campaign.Summary;
+    public string NetworkTag => DiagnosticLocalizer.LocalizeNetworkTag(Source.NetworkTag, ThemeAndLocalizationManager.ActiveLanguage);
+    public string Resolution => DiagnosticLocalizer.LocalizeResolution(Source.Resolution, ThemeAndLocalizationManager.ActiveLanguage);
+    public string CampaignSummary => DiagnosticLocalizer.LocalizeCampaignSummary(Source.Campaign, ThemeAndLocalizationManager.ActiveLanguage);
     public Visibility ActiveBadgeVisibility => Source.IsActive ? Visibility.Visible : Visibility.Collapsed;
 }
 
@@ -122,12 +131,15 @@ public partial class MainWindow : Window
         UpdateSwitchNetworkCards();
         UpdateMirrorCard();
         UpdateShortcutsCard();
+        RefreshProfiles();
         RunCheckup();
         var selected = GetSelectedProfile();
         if (selected is not null)
         {
             TxtCampaignUnlockNote.Text = ThemeAndLocalizationManager.LocFmt(
-                "CampaignSelectedNoteFmt", selected.Name, selected.Campaign.Summary);
+                "CampaignSelectedNoteFmt",
+                selected.Name,
+                DiagnosticLocalizer.LocalizeCampaignSummary(selected.Campaign, ThemeAndLocalizationManager.ActiveLanguage));
         }
     }
 
@@ -647,7 +659,7 @@ public partial class MainWindow : Window
 
         var profiles = _profileSvc.LoadProfiles(_settings);
         var active = _profileSvc.GetCurrentProfileName();
-        var reportText = SupportReportService.BuildRedactedReport(_lastReport, "1.2.0", profiles.Count, active);
+        var reportText = SupportReportService.BuildRedactedReport(_lastReport, "1.2.1", profiles.Count, active);
         Clipboard.SetText(reportText);
         SetStatus("Copied redacted Diagnostic Support Report to clipboard (ready to paste in Discord).");
         MessageBox.Show("Copied clean, redacted Diagnostic Support Report to your clipboard!\n\n(Your Windows username and login details are automatically stripped — safe to paste in Discord.)",
@@ -681,7 +693,7 @@ public partial class MainWindow : Window
         _lastReport = _diagnostics.RunCheckup(_selectedInstall, _diagTarget, _settings);
         IssuesList.ItemsSource = _lastReport.Issues
             .OrderByDescending(i => i.Severity)
-            .Select(i => new IssueDisplayItem { Source = i })
+            .Select(i => new IssueDisplayItem(i))
             .ToList();
 
         string netLabel = _diagTarget switch
@@ -860,7 +872,9 @@ public partial class MainWindow : Window
         var p = GetSelectedProfile();
         if (p is not null)
             TxtCampaignUnlockNote.Text = ThemeAndLocalizationManager.LocFmt(
-                "CampaignSelectedNoteFmt", p.Name, p.Campaign.Summary);
+                "CampaignSelectedNoteFmt",
+                p.Name,
+                DiagnosticLocalizer.LocalizeCampaignSummary(p.Campaign, ThemeAndLocalizationManager.ActiveLanguage));
     }
 
     private void OnSetActiveProfileClick(object sender, RoutedEventArgs e)

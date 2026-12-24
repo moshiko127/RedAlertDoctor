@@ -100,7 +100,7 @@ public sealed class DiagnosticsEngine
             {
                 report.Issues.Add(new DiagnosticIssue
                 {
-                    Id = "D1", Category = "Network & Hooks", Title = "Tacitus (C&C:Online Hook)",
+                    Id = "D1", VariantKey = "D1_CCO_HEALTHY", Category = "Network & Hooks", Title = "Tacitus (C&C:Online Hook)",
                     Severity = DiagnosticSeverity.Healthy,
                     Finding = "Data\\dsound.dll is active with EnableOnlineCCO = true.",
                     Explanation = "Your game is configured to route GameSpy/FESL connections cleanly to C&C:Online."
@@ -110,7 +110,7 @@ public sealed class DiagnosticsEngine
             {
                 report.Issues.Add(new DiagnosticIssue
                 {
-                    Id = "D1", Category = "Network & Hooks", Title = "Tacitus Online Mode Disabled in Tacitus.ini",
+                    Id = "D1", VariantKey = "D1_CCO_INI_DISABLED", Category = "Network & Hooks", Title = "Tacitus Online Mode Disabled in Tacitus.ini",
                     Severity = DiagnosticSeverity.Warning,
                     Finding = "Data\\dsound.dll is present, but EnableOnlineCCO or TacitusEnabled is false in Tacitus.ini.",
                     Explanation = "Game will not redirect to C&C:Online servers until EnableOnlineCCO = true.",
@@ -122,7 +122,7 @@ public sealed class DiagnosticsEngine
             {
                 report.Issues.Add(new DiagnosticIssue
                 {
-                    Id = "D1", Category = "Network & Hooks", Title = "Tacitus (Data\\dsound.dll) Is Currently Disabled",
+                    Id = "D1", VariantKey = "D1_CCO_DSOUND_DISABLED", Category = "Network & Hooks", Title = "Tacitus (Data\\dsound.dll) Is Currently Disabled",
                     Severity = DiagnosticSeverity.Critical,
                     Finding = "Found disabled Tacitus file (dsound.dll.disabled / .bkp) instead of active dsound.dll.",
                     Explanation = "Without active dsound.dll (or another C&C:Online hook), Red Alert 3 tries to reach EA's dead 2008 servers.",
@@ -134,7 +134,7 @@ public sealed class DiagnosticsEngine
             {
                 report.Issues.Add(new DiagnosticIssue
                 {
-                    Id = "D1", Category = "Network & Hooks", Title = "Tacitus (C&C:Online) Not Detected in Data\\",
+                    Id = "D1", VariantKey = "D1_CCO_MISSING", Category = "Network & Hooks", Title = "Tacitus (C&C:Online) Not Detected in Data\\",
                     Severity = DiagnosticSeverity.Warning,
                     Finding = "No Data\\dsound.dll found in this installation.",
                     Explanation = "Install Tacitus from cnc-online.net (or use Cnc Online Proxy) to connect to C&C:Online.",
@@ -148,7 +148,7 @@ public sealed class DiagnosticsEngine
             {
                 report.Issues.Add(new DiagnosticIssue
                 {
-                    Id = "D1", Category = "Network & Hooks", Title = "CRITICAL: Tacitus (dsound.dll) Conflicts With RA3 Battle.net",
+                    Id = "D1", VariantKey = "D1_BN_CONFLICT", FormatArgs = [dataDir], Category = "Network & Hooks", Title = "CRITICAL: Tacitus (dsound.dll) Conflicts With RA3 Battle.net",
                     Severity = DiagnosticSeverity.Critical,
                     Finding = $"Active Data\\dsound.dll detected inside '{dataDir}'.",
                     Explanation = "Windows automatically loads Data\\dsound.dll even when launching from RA3 Battle.net, causing double WinSock/SSL/DirectSound hooks with NativeDll.dll and breaking login on BOTH networks.",
@@ -162,7 +162,7 @@ public sealed class DiagnosticsEngine
             {
                 report.Issues.Add(new DiagnosticIssue
                 {
-                    Id = "D1", Category = "Network & Hooks", Title = "No Tacitus Conflict for RA3 Battle.net",
+                    Id = "D1", VariantKey = useMirror ? "D1_BN_HEALTHY_MIRROR" : "D1_BN_HEALTHY_INPLACE", Category = "Network & Hooks", Title = "No Tacitus Conflict for RA3 Battle.net",
                     Severity = DiagnosticSeverity.Healthy,
                     Finding = useMirror
                         ? "Zero-Conflict NTFS Mirror is clean (no Data\\dsound.dll)."
@@ -175,7 +175,9 @@ public sealed class DiagnosticsEngine
         {
             report.Issues.Add(new DiagnosticIssue
             {
-                Id = "D1", Category = "Network & Hooks", Title = "Tacitus Hook Status (Offline)",
+                Id = "D1", VariantKey = "D1_OFFLINE_INFO",
+                FormatArgs = [hasActive ? "Data\\dsound.dll is active (fine for offline/campaign)." : "Data\\dsound.dll is not active."],
+                Category = "Network & Hooks", Title = "Tacitus Hook Status (Offline)",
                 Severity = DiagnosticSeverity.Info,
                 Finding = hasActive ? "Data\\dsound.dll is active (fine for offline/campaign)." : "Data\\dsound.dll is not active.",
                 Explanation = "Offline skirmish and campaign work either way; disable dsound.dll only if troubleshooting D3D9 overlay crashes.",
@@ -196,7 +198,7 @@ public sealed class DiagnosticsEngine
         {
             report.Issues.Add(new DiagnosticIssue
             {
-                Id = "D2", Category = "Network & Hooks", Title = "Duplicate Proxy DLLs (dsound.dll + winmm.dll)",
+                Id = "D2", VariantKey = "D2_DUPLICATE_PROXIES", Category = "Network & Hooks", Title = "Duplicate Proxy DLLs (dsound.dll + winmm.dll)",
                 Severity = DiagnosticSeverity.Critical,
                 Finding = "Both Data\\dsound.dll (Tacitus) and Data\\winmm.dll (Cnc Online Proxy) are present simultaneously.",
                 Explanation = "Both DLLs hook ws2_32 and patch SSL at the same memory addresses, breaking all multiplayer connections.",
@@ -208,7 +210,7 @@ public sealed class DiagnosticsEngine
         {
             report.Issues.Add(new DiagnosticIssue
             {
-                Id = "D2", Category = "Network & Hooks", Title = "Cnc Online Proxy (winmm.dll) Active Without Battle.net Delegation",
+                Id = "D2", VariantKey = "D2_WINMM_NO_DELEGATE", Category = "Network & Hooks", Title = "Cnc Online Proxy (winmm.dll) Active Without Battle.net Delegation",
                 Severity = DiagnosticSeverity.Critical,
                 Finding = "Data\\winmm.dll is active, and config.json does not set ra3bn.delegate = true.",
                 Explanation = "winmm.dll will redirect GameSpy traffic away from RA3 Battle.net.",
@@ -220,7 +222,7 @@ public sealed class DiagnosticsEngine
         {
             report.Issues.Add(new DiagnosticIssue
             {
-                Id = "D2", Category = "Network & Hooks", Title = "Proxy DLL Isolation",
+                Id = "D2", VariantKey = "D2_HEALTHY", Category = "Network & Hooks", Title = "Proxy DLL Isolation",
                 Severity = DiagnosticSeverity.Healthy,
                 Finding = "No conflicting duplicate proxy DLLs (winmm.dll + dsound.dll) found.",
                 Explanation = "Only a single clean network hook layer is present."
@@ -266,7 +268,7 @@ public sealed class DiagnosticsEngine
         {
             report.Issues.Add(new DiagnosticIssue
             {
-                Id = "D3", Category = "Registry & Language", Title = "Legacy / Broken IFEO Launcher Hijack Detected",
+                Id = "D3", VariantKey = "D3_BAD_IFEO", FormatArgs = [string.Join("; ", badEntries)], Category = "Registry & Language", Title = "Legacy / Broken IFEO Launcher Hijack Detected",
                 Severity = DiagnosticSeverity.Critical,
                 Finding = string.Join("; ", badEntries),
                 Explanation = "An Image File Execution Options Debugger entry on ra3_1.12.game (or pointing to a deleted launcher) hijacks game launches for BOTH C&C:Online and RA3 Battle.net.",
@@ -278,7 +280,9 @@ public sealed class DiagnosticsEngine
         {
             report.Issues.Add(new DiagnosticIssue
             {
-                Id = "D3", Category = "Registry & Language", Title = "IFEO Launcher Hooks",
+                Id = "D3", VariantKey = knownGood.Count > 0 ? "D3_HEALTHY_WITH_HOOK" : "D3_HEALTHY_NONE",
+                FormatArgs = knownGood.Count > 0 ? [string.Join(", ", knownGood)] : null,
+                Category = "Registry & Language", Title = "IFEO Launcher Hooks",
                 Severity = DiagnosticSeverity.Healthy,
                 Finding = knownGood.Count > 0 ? $"Clean launcher hook: {string.Join(", ", knownGood)}" : "No conflicting IFEO debugger hooks found.",
                 Explanation = "No legacy Revora or broken IFEO entries are intercepting ra3_1.12.game."
@@ -318,7 +322,9 @@ public sealed class DiagnosticsEngine
             var preferredLang = installedLangs.FirstOrDefault() ?? "english";
             report.Issues.Add(new DiagnosticIssue
             {
-                Id = "D4_REG", Category = "Registry & Language", Title = "EA Registry / Language Pack Mismatch",
+                Id = "D4_REG", VariantKey = "D4_REG_MISMATCH",
+                FormatArgs = [regInstallDir ?? "<missing>", regHklmLang ?? "<missing>", regHkcuLang ?? "<missing>", string.Join(", ", installedLangs)],
+                Category = "Registry & Language", Title = "EA Registry / Language Pack Mismatch",
                 Severity = DiagnosticSeverity.Warning,
                 Finding = $"Registry Install Dir='{regInstallDir ?? "<missing>"}', HKLM lang='{regHklmLang ?? "<missing>"}', HKCU lang='{regHkcuLang ?? "<missing>"}'; installed SkuDef languages: {string.Join(", ", installedLangs)}.",
                 Explanation = "Mismatched EA language pack or registry entries cause startup failures or missing text.",
@@ -330,7 +336,7 @@ public sealed class DiagnosticsEngine
         {
             report.Issues.Add(new DiagnosticIssue
             {
-                Id = "D4_REG", Category = "Registry & Language", Title = "EA Registry & Language Alignment",
+                Id = "D4_REG", VariantKey = "D4_REG_HEALTHY", FormatArgs = [regHkcuLang ?? ""], Category = "Registry & Language", Title = "EA Registry & Language Alignment",
                 Severity = DiagnosticSeverity.Healthy,
                 Finding = $"Install Dir valid; language aligned ({regHkcuLang}).",
                 Explanation = "Registry keys match the installed language pack files."
@@ -342,7 +348,7 @@ public sealed class DiagnosticsEngine
         {
             report.Issues.Add(new DiagnosticIssue
             {
-                Id = "D4_PAUL", Category = "Registry & Language", Title = "Retail SecuROM DLL (paul.dll) Inside Steam Install",
+                Id = "D4_PAUL", VariantKey = "D4_PAUL", Category = "Registry & Language", Title = "Retail SecuROM DLL (paul.dll) Inside Steam Install",
                 Severity = DiagnosticSeverity.Warning,
                 Finding = "Data\\paul.dll detected inside a Steam installation.",
                 Explanation = "Old retail EA language packs drop paul.dll (SecuROM DRM), which rejects Steam keys and triggers 'Invalid CD-Key' errors.",
@@ -359,7 +365,7 @@ public sealed class DiagnosticsEngine
         {
             report.Issues.Add(new DiagnosticIssue
             {
-                Id = "D5_112", Category = "Game Integrity & Patches", Title = "Missing Data\\ra3_1.12.game",
+                Id = "D5_112", VariantKey = "D5_112_MISSING", Category = "Game Integrity & Patches", Title = "Missing Data\\ra3_1.12.game",
                 Severity = target == TargetNetwork.Ra3BattleNet ? DiagnosticSeverity.Critical : DiagnosticSeverity.Warning,
                 Finding = "Data\\ra3_1.12.game was not found.",
                 Explanation = "RA3 Battle.net strictly requires Red Alert 3 version 1.12 (its NativeDll address table fails on 1.13)."
@@ -380,7 +386,7 @@ public sealed class DiagnosticsEngine
             {
                 report.Issues.Add(new DiagnosticIssue
                 {
-                    Id = "D5_1128", Category = "Game Integrity & Patches", Title = "Community Patch 1.12.8 Installed But Inactive (Reset by Steam Verify?)",
+                    Id = "D5_1128", VariantKey = "D5_1128_INACTIVE", FormatArgs = [lang], Category = "Game Integrity & Patches", Title = "Community Patch 1.12.8 Installed But Inactive (Reset by Steam Verify?)",
                     Severity = DiagnosticSeverity.Warning,
                     Finding = $"CommunityPatch\\RA3_.SkuDef exists, but RA3_{lang}_1.13.SkuDef does not load it.",
                     Explanation = "Steam 'Verify integrity' resets RA3_english_1.13.SkuDef back to vanilla 1.13 while leaving CommunityPatch\\ intact.",
@@ -393,7 +399,7 @@ public sealed class DiagnosticsEngine
             {
                 report.Issues.Add(new DiagnosticIssue
                 {
-                    Id = "D5_1128", Category = "Game Integrity & Patches", Title = "Community Patch 1.12.8 Active",
+                    Id = "D5_1128", VariantKey = active114 ? "D5_1128_ACTIVE_114" : "D5_1128_ACTIVE_113", FormatArgs = [lang], Category = "Game Integrity & Patches", Title = "Community Patch 1.12.8 Active",
                     Severity = DiagnosticSeverity.Healthy,
                     Finding = active114 ? $"Active via Steam-proof RA3_{lang}_1.14.SkuDef." : $"Active via RA3_{lang}_1.13.SkuDef.",
                     Explanation = "Community Patch 1.12.8 is properly wired into your game SkuDef.",
@@ -417,7 +423,7 @@ public sealed class DiagnosticsEngine
         {
             report.Issues.Add(new DiagnosticIssue
             {
-                Id = "D6", Category = "Game Integrity & Patches", Title = "4GB / Large Address Aware (LAA)",
+                Id = "D6", VariantKey = "D6_LAA_HEALTHY", Category = "Game Integrity & Patches", Title = "4GB / Large Address Aware (LAA)",
                 Severity = DiagnosticSeverity.Healthy,
                 Finding = "Data\\ra3_1.12.game has 4GB/LAA enabled (0x0020).",
                 Explanation = "Allows RA3 to use up to 4 GB of RAM instead of 2 GB, preventing out-of-memory crashes in Corona & large maps."
@@ -427,7 +433,7 @@ public sealed class DiagnosticsEngine
         {
             report.Issues.Add(new DiagnosticIssue
             {
-                Id = "D6", Category = "Game Integrity & Patches", Title = "4GB / Large Address Aware Disabled on ra3_1.12.game",
+                Id = "D6", VariantKey = "D6_LAA_OFF", Category = "Game Integrity & Patches", Title = "4GB / Large Address Aware Disabled on ra3_1.12.game",
                 Severity = target == TargetNetwork.Ra3BattleNet ? DiagnosticSeverity.Warning : DiagnosticSeverity.Info,
                 Finding = "Data\\ra3_1.12.game is limited to 2 GB RAM.",
                 Explanation = "Enabling the 4GB PE flag prevents crashes on heavy Battle.net mods (Corona, RA3E) and 6-8 player maps. Steam Verify resets this flag.",
@@ -448,7 +454,7 @@ public sealed class DiagnosticsEngine
         {
             report.Issues.Add(new DiagnosticIssue
             {
-                Id = "D7", Category = "Game Integrity & Patches", Title = "Non-ASCII Characters in Game Path / SkuDef",
+                Id = "D7", VariantKey = "D7_NON_ASCII", FormatArgs = [inspectedRoot], Category = "Game Integrity & Patches", Title = "Non-ASCII Characters in Game Path / SkuDef",
                 Severity = DiagnosticSeverity.Critical,
                 Finding = $"Non-ASCII path detected: '{inspectedRoot}'.",
                 Explanation = "Red Alert 3's 2008 C-string loader fails to load maps or mods when the install folder or .SkuDef contains Hebrew/Chinese/Unicode characters. Move the game to an English-only path."
@@ -458,7 +464,7 @@ public sealed class DiagnosticsEngine
         {
             report.Issues.Add(new DiagnosticIssue
             {
-                Id = "D7", Category = "Game Integrity & Patches", Title = "Install Path ASCII Check",
+                Id = "D7", VariantKey = "D7_HEALTHY", Category = "Game Integrity & Patches", Title = "Install Path ASCII Check",
                 Severity = DiagnosticSeverity.Healthy,
                 Finding = "Game path and .SkuDef filenames use safe ASCII characters.",
                 Explanation = "No encoding or path-loading errors expected."
@@ -479,7 +485,7 @@ public sealed class DiagnosticsEngine
         {
             report.Issues.Add(new DiagnosticIssue
             {
-                Id = "D8", Category = "Profiles & Cloud", Title = $"Broken Multiplayer Settings in '{current}\\Options.ini'",
+                Id = "D8", VariantKey = "D8_BROKEN", FormatArgs = [current, string.Join("; ", changes)], Category = "Profiles & Cloud", Title = $"Broken Multiplayer Settings in '{current}\\Options.ini'",
                 Severity = DiagnosticSeverity.Warning,
                 Finding = string.Join("; ", changes),
                 Explanation = "Stale GameSpyIPAddress or FirewallPortOverride entries frequently block lobby/match connections.",
@@ -491,7 +497,7 @@ public sealed class DiagnosticsEngine
         {
             report.Issues.Add(new DiagnosticIssue
             {
-                Id = "D8", Category = "Profiles & Cloud", Title = $"Active Profile Options.ini ('{current}')",
+                Id = "D8", VariantKey = "D8_HEALTHY", FormatArgs = [current], Category = "Profiles & Cloud", Title = $"Active Profile Options.ini ('{current}')",
                 Severity = DiagnosticSeverity.Healthy,
                 Finding = "No stale GameSpyIPAddress or FirewallPortOverride entries.",
                 Explanation = "Active profile network settings are clean."
@@ -516,7 +522,7 @@ public sealed class DiagnosticsEngine
         {
             report.Issues.Add(new DiagnosticIssue
             {
-                Id = "D9_DPI", Category = "Windows & Graphics", Title = "High-DPI Scaling Override Not Set",
+                Id = "D9_DPI", VariantKey = "D9_DPI_MISSING", Category = "Windows & Graphics", Title = "High-DPI Scaling Override Not Set",
                 Severity = DiagnosticSeverity.Info,
                 Finding = "HIGHDPIAWARE compatibility flag is not set for ra3_1.12.game.",
                 Explanation = "Setting High-DPI override prevents 'Pure Virtual Function Called' crashes when changing resolution on 1440p/4K or scaled displays.",
@@ -528,7 +534,7 @@ public sealed class DiagnosticsEngine
         {
             report.Issues.Add(new DiagnosticIssue
             {
-                Id = "D9_DPI", Category = "Windows & Graphics", Title = "High-DPI Compatibility",
+                Id = "D9_DPI", VariantKey = "D9_DPI_HEALTHY", Category = "Windows & Graphics", Title = "High-DPI Compatibility",
                 Severity = DiagnosticSeverity.Healthy,
                 Finding = "HIGHDPIAWARE is configured for ra3_1.12.game.",
                 Explanation = "Protected against Windows display scaling resolution crashes."
@@ -543,7 +549,7 @@ public sealed class DiagnosticsEngine
         {
             report.Issues.Add(new DiagnosticIssue
             {
-                Id = "D9_DX9", Category = "Windows & Graphics", Title = "Missing DirectX 9 Runtime (d3dx9_35.dll)",
+                Id = "D9_DX9", VariantKey = "D9_DX9_MISSING", Category = "Windows & Graphics", Title = "Missing DirectX 9 Runtime (d3dx9_35.dll)",
                 Severity = DiagnosticSeverity.Warning,
                 Finding = "d3dx9_35.dll was not found in System32/SysWOW64 or the game folder.",
                 Explanation = "Red Alert 3 requires Microsoft's DirectX End-User Runtimes (June 2010) to start on Windows 10/11.",
@@ -558,7 +564,7 @@ public sealed class DiagnosticsEngine
         {
             report.Issues.Add(new DiagnosticIssue
             {
-                Id = "D9_OVERLAY", Category = "Windows & Graphics", Title = "Graphics Overlay Stack Advisory (DXVK + Tacitus + Steam)",
+                Id = "D9_OVERLAY", VariantKey = "D9_OVERLAY", Category = "Windows & Graphics", Title = "Graphics Overlay Stack Advisory (DXVK + Tacitus + Steam)",
                 Severity = DiagnosticSeverity.Info,
                 Finding = "Both DXVK (d3d9.dll) and Tacitus (dsound.dll ImGui) are active in this Steam install.",
                 Explanation = "Recommended: Disable 'Enable the Steam Overlay while in-game' in Steam -> RA3 Properties to avoid Alt-Tab freezes and 32-bit Access Violation crashes."
@@ -574,12 +580,12 @@ public sealed class DiagnosticsEngine
         {
             report.Issues.Add(new DiagnosticIssue
             {
-                Id = "D10_GP", Category = "Profiles & Cloud", Title = "Stale Data\\gp.info From Other Network",
+                Id = "D10_GP", VariantKey = "D10_GP_STALE", FormatArgs = [attributed.Value.ToString(), target.ToString()], Category = "Profiles & Cloud", Title = "Stale Data\\gp.info From Other Network",
                 Severity = DiagnosticSeverity.Warning,
                 Finding = $"Data\\gp.info is currently attributed to {attributed.Value}, not {target}.",
                 Explanation = "Cached GameSpy profile IDs from one network can cause weird nickname/login conflicts on the other network.",
                 PrimaryFixId = "swap_gpinfo", PrimaryFixLabel = $"Swap gp.info for {target}",
-                IsSafeForFixAll = true, TargetPath = dataDir
+                IsSafeForFixAll = true, TargetPath = dataDir, ExtraArg = target.ToString()
             });
         }
 
@@ -599,7 +605,7 @@ public sealed class DiagnosticsEngine
                         {
                             report.Issues.Add(new DiagnosticIssue
                             {
-                                Id = "D10_CLOUD", Category = "Profiles & Cloud", Title = "Pending Steam Cloud Sync Conflict (AppID 17480)",
+                                Id = "D10_CLOUD", VariantKey = "D10_CLOUD", Category = "Profiles & Cloud", Title = "Pending Steam Cloud Sync Conflict (AppID 17480)",
                                 Severity = DiagnosticSeverity.Warning,
                                 Finding = "Steam cloud_log.txt shows an unresolved Sync Conflict for Red Alert 3.",
                                 Explanation = "Happens when RA3 is launched outside Steam (e.g., RA3 Battle.net). Open Steam -> Red Alert 3 -> click Cloud Status and choose 'Local Save' to sync cleanly."
@@ -621,7 +627,7 @@ public sealed class DiagnosticsEngine
         {
             report.Issues.Add(new DiagnosticIssue
             {
-                Id = "D11", Category = "Network & Hooks", Title = "RA3 Battle.net Client Not Found",
+                Id = "D11", VariantKey = "D11_MISSING", Category = "Network & Hooks", Title = "RA3 Battle.net Client Not Found",
                 Severity = DiagnosticSeverity.Warning,
                 Finding = "Could not locate Ra3.BattleNet.Desktop.exe in %LOCALAPPDATA%\\Programs\\RA3BattleNet or Registry.",
                 Explanation = "Install RA3 Battle.net from ra3battle.net (or point to it manually in Switch & Play).",
@@ -638,7 +644,7 @@ public sealed class DiagnosticsEngine
         {
             report.Issues.Add(new DiagnosticIssue
             {
-                Id = "D11", Category = "Network & Hooks", Title = "RA3 Battle.net GamePath Mismatch",
+                Id = "D11", VariantKey = "D11_PATH_MISMATCH", FormatArgs = [bn.ConfiguredGamePath ?? "<unset>", expectedPath], Category = "Network & Hooks", Title = "RA3 Battle.net GamePath Mismatch",
                 Severity = DiagnosticSeverity.Warning,
                 Finding = $"Battle.net Settings.json points to '{bn.ConfiguredGamePath ?? "<unset>"}' instead of '{expectedPath}'.",
                 Explanation = "Aligning GamePath ensures RA3 Battle.net launches the exact clean installation Doctor verified.",
@@ -650,7 +656,7 @@ public sealed class DiagnosticsEngine
         {
             report.Issues.Add(new DiagnosticIssue
             {
-                Id = "D11", Category = "Network & Hooks", Title = "RA3 Battle.net Client & NativeDll",
+                Id = "D11", VariantKey = "D11_HEALTHY", FormatArgs = [Path.GetFileName(bn.DesktopExePath), bn.NativeDllPath is not null ? "OK" : "missing"], Category = "Network & Hooks", Title = "RA3 Battle.net Client & NativeDll",
                 Severity = DiagnosticSeverity.Healthy,
                 Finding = $"Detected {Path.GetFileName(bn.DesktopExePath)} (NativeDll {(bn.NativeDllPath is not null ? "OK" : "missing")}) aligned with target folder.",
                 Explanation = "RA3 Battle.net client is installed and configured for the active folder."
@@ -660,7 +666,7 @@ public sealed class DiagnosticsEngine
         {
             report.Issues.Add(new DiagnosticIssue
             {
-                Id = "D11_CCO_FLAG", Category = "Network & Hooks", Title = "RA3 Battle.net Set to 'Connect to C&C:Online'",
+                Id = "D11_CCO_FLAG", VariantKey = "D11_CCO_FLAG", Category = "Network & Hooks", Title = "RA3 Battle.net Set to 'Connect to C&C:Online'",
                 Severity = DiagnosticSeverity.Warning,
                 Finding = "RA3BattleNetData\\Settings.json has ConnectToCncOnline = true.",
                 Explanation = "While this option is enabled, RA3 Battle.net routes your game to C&C:Online instead of RA3 Battle.net servers.",
@@ -675,7 +681,7 @@ public sealed class DiagnosticsEngine
             bool minimizes = bn.ShutdownWhenCloseWindow.Equals("minimize", StringComparison.OrdinalIgnoreCase);
             report.Issues.Add(new DiagnosticIssue
             {
-                Id = "D11_TRAY", Category = "Network & Hooks",
+                Id = "D11_TRAY", VariantKey = minimizes ? "D11_TRAY_MINIMIZE" : "D11_TRAY_ASK", FormatArgs = [bn.ShutdownWhenCloseWindow], Category = "Network & Hooks",
                 Title = minimizes
                     ? "RA3 Battle.net Minimizes to Tray on Close (Background Auto-Inject Trap)"
                     : "RA3 Battle.net Close Action Set to Prompt ('alwaysask')",
@@ -698,7 +704,7 @@ public sealed class DiagnosticsEngine
             var gameList = string.Join(", ", runningGame.Select(p => $"{p.ProcessName} (PID {p.ProcessId})"));
             report.Issues.Add(new DiagnosticIssue
             {
-                Id = "D12_GAME_RUNNING", Category = "Network & Hooks", Title = "Red Alert 3 Is Currently Running",
+                Id = "D12_GAME_RUNNING", VariantKey = "D12_GAME_RUNNING", FormatArgs = [gameList], Category = "Network & Hooks", Title = "Red Alert 3 Is Currently Running",
                 Severity = DiagnosticSeverity.Warning,
                 Finding = $"Detected active game process: {gameList}.",
                 Explanation = "Windows locks Data\\dsound.dll and active profile files while Red Alert 3 is running. Close the game before switching networks or applying fixes."
@@ -712,7 +718,7 @@ public sealed class DiagnosticsEngine
                 var bnList = string.Join(", ", runningBn.Select(p => $"{p.ProcessName} (PID {p.ProcessId})"));
                 report.Issues.Add(new DiagnosticIssue
                 {
-                    Id = "D12_BN_RUNNING", Category = "Network & Hooks", Title = "CRITICAL: RA3 Battle.net Running in Background (Auto-Injects NativeDll.dll!)",
+                    Id = "D12_BN_RUNNING", VariantKey = "D12_BN_RUNNING", FormatArgs = [bnList], Category = "Network & Hooks", Title = "CRITICAL: RA3 Battle.net Running in Background (Auto-Injects NativeDll.dll!)",
                     Severity = DiagnosticSeverity.Critical,
                     Finding = $"Detected running Battle.net process(es): {bnList}.",
                     Explanation = "RA3 Battle.net runs a background InjectorService that continuously scans for ANY ra3_1.12.game window and auto-injects NativeDll.dll — even when you launch from Steam or BattleLab for C&C:Online, and even with Zero-Conflict Mirror enabled! This causes a head-on double-hook collision with Tacitus (dsound.dll). Close RA3 Battle.net before playing C&C:Online.",
@@ -724,7 +730,7 @@ public sealed class DiagnosticsEngine
             {
                 report.Issues.Add(new DiagnosticIssue
                 {
-                    Id = "D12_BN_RUNNING", Category = "Network & Hooks", Title = "Background Auto-Injector Isolation",
+                    Id = "D12_BN_RUNNING", VariantKey = "D12_BN_HEALTHY", Category = "Network & Hooks", Title = "Background Auto-Injector Isolation",
                     Severity = DiagnosticSeverity.Healthy,
                     Finding = "RA3 Battle.net Desktop is not running in the background.",
                     Explanation = "No background NativeDll.dll auto-injection will interfere with C&C:Online or offline play."
@@ -739,7 +745,7 @@ public sealed class DiagnosticsEngine
             {
                 report.Issues.Add(new DiagnosticIssue
                 {
-                    Id = "D12_BN_STALE", Category = "Network & Hooks", Title = "RA3 Battle.net Needs Restart to Load Updated GamePath",
+                    Id = "D12_BN_STALE", VariantKey = "D12_BN_STALE", Category = "Network & Hooks", Title = "RA3 Battle.net Needs Restart to Load Updated GamePath",
                     Severity = DiagnosticSeverity.Warning,
                     Finding = "Ra3.BattleNet.Desktop.exe was started BEFORE Settings.json was last updated.",
                     Explanation = "An already-running RA3 Battle.net client keeps the old GamePath in memory (still launching the non-mirror folder!) and can overwrite Settings.json on exit. Restart RA3 Battle.net so it loads your clean Zero-Conflict Mirror.",
@@ -760,7 +766,7 @@ public sealed class DiagnosticsEngine
             var domains = string.Join(", ", matches.Select(m => m.MatchedDomain).Distinct(StringComparer.OrdinalIgnoreCase).Take(4));
             report.Issues.Add(new DiagnosticIssue
             {
-                Id = "D13_HOSTS", Category = "Network & Hooks", Title = "Legacy GameSpy / EA Entries Found in Windows hosts File",
+                Id = "D13_HOSTS", VariantKey = "D13_HOSTS_DIRTY", FormatArgs = [matches.Count.ToString(), domains], Category = "Network & Hooks", Title = "Legacy GameSpy / EA Entries Found in Windows hosts File",
                 Severity = DiagnosticSeverity.Warning,
                 Finding = $"Found {matches.Count} active hosts redirect(s): {domains}.",
                 Explanation = "Old Revora / manual GameSpy redirects in Windows' hosts file override DNS for both C&C:Online and RA3 Battle.net and frequently cause login timeouts.",
@@ -772,7 +778,7 @@ public sealed class DiagnosticsEngine
         {
             report.Issues.Add(new DiagnosticIssue
             {
-                Id = "D13_HOSTS", Category = "Network & Hooks", Title = "Windows hosts File Clean",
+                Id = "D13_HOSTS", VariantKey = "D13_HOSTS_HEALTHY", Category = "Network & Hooks", Title = "Windows hosts File Clean",
                 Severity = DiagnosticSeverity.Healthy,
                 Finding = "No legacy GameSpy / EA / Revora redirect entries found in hosts.",
                 Explanation = "DNS resolution for C&C:Online and RA3 Battle.net is unobstructed."
@@ -791,7 +797,7 @@ public sealed class DiagnosticsEngine
         {
             report.Issues.Add(new DiagnosticIssue
             {
-                Id = "D14_FIREWALL", Category = "Network & Hooks",
+                Id = "D14_FIREWALL", VariantKey = useMirror ? "D14_FW_MISSING_MIRROR" : "D14_FW_MISSING", FormatArgs = [exe112], Category = "Network & Hooks",
                 Title = useMirror ? "Windows Firewall Rule Missing for Mirror ra3_1.12.game" : "No Explicit Windows Firewall Allow Rule for ra3_1.12.game",
                 Severity = useMirror ? DiagnosticSeverity.Warning : DiagnosticSeverity.Info,
                 Finding = $"No active Windows Firewall Allow rule matched '{exe112}'.",
@@ -804,7 +810,7 @@ public sealed class DiagnosticsEngine
         {
             report.Issues.Add(new DiagnosticIssue
             {
-                Id = "D14_FIREWALL", Category = "Network & Hooks", Title = "Windows Firewall Rule for ra3_1.12.game",
+                Id = "D14_FIREWALL", VariantKey = "D14_FW_HEALTHY", Category = "Network & Hooks", Title = "Windows Firewall Rule for ra3_1.12.game",
                 Severity = DiagnosticSeverity.Healthy,
                 Finding = "Active Windows Firewall Allow rule found for this ra3_1.12.game path.",
                 Explanation = "Windows Firewall will not silently block multiplayer P2P/NAT traffic."
@@ -821,7 +827,7 @@ public sealed class DiagnosticsEngine
             var names = string.Join(", ", readOnlyFiles.Select(Path.GetFileName));
             report.Issues.Add(new DiagnosticIssue
             {
-                Id = "D15_READONLY", Category = "Profiles & Cloud", Title = "Read-Only Attribute Stuck on RA3 Profile Files",
+                Id = "D15_READONLY", VariantKey = "D15_READONLY", FormatArgs = [names], Category = "Profiles & Cloud", Title = "Read-Only Attribute Stuck on RA3 Profile Files",
                 Severity = DiagnosticSeverity.Warning,
                 Finding = $"Read-Only files detected: {names}.",
                 Explanation = "When directory.ini, Options.ini, or ProfileData.ini is marked Read-Only, Red Alert 3 silently discards graphics changes, profile switches, and campaign saves.",

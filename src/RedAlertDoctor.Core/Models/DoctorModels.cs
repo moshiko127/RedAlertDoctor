@@ -139,11 +139,13 @@ public sealed class ProfileInfo
 public sealed class DiagnosticIssue
 {
     public required string Id { get; init; }
+    public string? VariantKey { get; init; }
+    public string[]? FormatArgs { get; init; }
     public required string Category { get; init; }
     public required string Title { get; init; }
-    public required DiagnosticSeverity Severity { get; init; }
     public required string Finding { get; init; }
     public required string Explanation { get; init; }
+    public required DiagnosticSeverity Severity { get; init; }
     public string? PrimaryFixId { get; init; }
     public string? PrimaryFixLabel { get; init; }
     public string? SecondaryFixId { get; init; }

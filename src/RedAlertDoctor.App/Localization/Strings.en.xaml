@@ -7,7 +7,7 @@
     <sys:String x:Key="BrandTitle">RED ALERT DOCTOR</sys:String>
     <sys:String x:Key="BrandSubtitle">RA3 Network &amp; Health Utility</sys:String>
     <sys:String x:Key="StatusReady">Red Alert Doctor ready.</sys:String>
-    <sys:String x:Key="StatusFooterVersion">v1.2.0 · Reversible Backups Enabled</sys:String>
+    <sys:String x:Key="StatusFooterVersion">v1.2.1 · Reversible Backups Enabled</sys:String>
 
     <!-- Language & Theme Controls -->
     <sys:String x:Key="ThemeSystem">Auto (System)</sys:String>

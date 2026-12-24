@@ -62,6 +62,50 @@ public class LocalizationAndThemeTests
         Assert.Equal(darkKeys, lightKeys);
     }
 
+    [Fact]
+    public void DiagnosticLocalizer_TranslatesEveryVariantAndProfileMetadataToHebrewAndRussian()
+    {
+        Assert.True(DiagnosticLocalizer.AllVariantKeys.Count >= 35);
+
+        foreach (var key in DiagnosticLocalizer.AllVariantKeys)
+        {
+            var dummy = new DiagnosticIssue
+            {
+                Id = key,
+                VariantKey = key,
+                FormatArgs = ["arg0", "arg1", "arg2", "arg3"],
+                Category = "Network & Hooks",
+                Title = "EN_TITLE",
+                Finding = "EN_FINDING",
+                Explanation = "EN_EXPL",
+                Severity = DiagnosticSeverity.Healthy,
+                PrimaryFixId = "stop_battlenet",
+                PrimaryFixLabel = "EN_FIX"
+            };
+
+            var he = DiagnosticLocalizer.LocalizeIssue(dummy, AppLanguage.Hebrew);
+            var ru = DiagnosticLocalizer.LocalizeIssue(dummy, AppLanguage.Russian);
+
+            Assert.NotEqual("EN_TITLE", he.Title);
+            Assert.NotEqual("EN_FINDING", he.Finding);
+            Assert.NotEqual("EN_EXPL", he.Explanation);
+            Assert.NotEqual("Network & Hooks", he.Category);
+            Assert.NotEqual("EN_FIX", he.PrimaryFixLabel);
+
+            Assert.NotEqual("EN_TITLE", ru.Title);
+            Assert.NotEqual("EN_FINDING", ru.Finding);
+            Assert.NotEqual("EN_EXPL", ru.Explanation);
+            Assert.NotEqual("Network & Hooks", ru.Category);
+            Assert.NotEqual("EN_FIX", ru.PrimaryFixLabel);
+        }
+
+        var progress = new CampaignProgress(9, 8, 2, true);
+        Assert.Contains("בעלות הברית 9/9", DiagnosticLocalizer.LocalizeCampaignSummary(progress, AppLanguage.Hebrew));
+        Assert.Contains("Альянс 9/9", DiagnosticLocalizer.LocalizeCampaignSummary(progress, AppLanguage.Russian));
+        Assert.Equal("לא משויך", DiagnosticLocalizer.LocalizeNetworkTag("Unassigned", AppLanguage.Hebrew));
+        Assert.Equal("Не назначен", DiagnosticLocalizer.LocalizeNetworkTag("Unassigned", AppLanguage.Russian));
+    }
+
     private static HashSet<string> LoadResourceKeys(string xamlPath)
     {
         var doc = XDocument.Load(xamlPath);

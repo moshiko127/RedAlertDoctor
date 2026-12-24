@@ -338,13 +338,13 @@
                                                                 <TextBlock Text="{Binding SeverityLabel}" Foreground="{Binding SeverityBrush}"
                                                                            FontWeight="Bold" FontSize="10.5" />
                                                             </Border>
-                                                            <TextBlock Text="{Binding Category}" FlowDirection="LeftToRight" Foreground="{DynamicResource GoldBrush}"
+                                                            <TextBlock Text="{Binding Category}" Foreground="{DynamicResource GoldBrush}"
                                                                        FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                                            <TextBlock Text="{Binding Title}" FlowDirection="LeftToRight" FontWeight="Bold" FontSize="13" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                                            <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="13" VerticalAlignment="Center" TextWrapping="Wrap" />
                                                         </WrapPanel>
-                                                        <TextBlock Text="{Binding Finding}" FlowDirection="LeftToRight" Foreground="{DynamicResource ClinicalWhiteBrush}"
+                                                        <TextBlock Text="{Binding Finding}" Foreground="{DynamicResource ClinicalWhiteBrush}"
                                                                    FontSize="12" TextWrapping="Wrap" Margin="0,5,0,2" />
-                                                        <TextBlock Text="{Binding Explanation}" FlowDirection="LeftToRight" Foreground="{DynamicResource MutedTextBrush}"
+                                                        <TextBlock Text="{Binding Explanation}" Foreground="{DynamicResource MutedTextBrush}"
                                                                    FontSize="11.5" TextWrapping="Wrap" />
                                                     </StackPanel>
 
