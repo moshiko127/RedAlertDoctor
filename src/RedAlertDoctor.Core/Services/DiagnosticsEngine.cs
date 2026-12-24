@@ -274,7 +274,6 @@ public sealed class DiagnosticsEngine
         string? regInstallDir = null;
         string? regHklmLang = null;
         string? regHkcuLang = null;
-        string? regErgc = null;
 
         try
         {
@@ -282,8 +281,6 @@ public sealed class DiagnosticsEngine
             using var eaKey = hklm32.OpenSubKey(@"SOFTWARE\Electronic Arts\Electronic Arts\Red Alert 3", false);
             regInstallDir = eaKey?.GetValue("Install Dir")?.ToString();
             regHklmLang = eaKey?.GetValue("language")?.ToString();
-            using var ergcKey = hklm32.OpenSubKey(@"SOFTWARE\Electronic Arts\Electronic Arts\Red Alert 3\ergc", false);
-            regErgc = ergcKey?.GetValue("")?.ToString();
 
             using var hkcuKey = Registry.CurrentUser.OpenSubKey(@"Software\Electronic Arts\Electronic Arts\Red Alert 3", false);
             regHkcuLang = hkcuKey?.GetValue("language")?.ToString();
@@ -306,7 +303,7 @@ public sealed class DiagnosticsEngine
                 Id = "D4_REG", Category = "Registry & Language", Title = "EA Registry / Language Pack Mismatch",
                 Severity = DiagnosticSeverity.Warning,
                 Finding = $"Registry Install Dir='{regInstallDir ?? "<missing>"}', HKLM lang='{regHklmLang ?? "<missing>"}', HKCU lang='{regHkcuLang ?? "<missing>"}'; installed SkuDef languages: {string.Join(", ", installedLangs)}.",
-                Explanation = "Mismatched EA language pack or registry entries cause startup failures, missing text, or false CD-Key prompts.",
+                Explanation = "Mismatched EA language pack or registry entries cause startup failures or missing text.",
                 PrimaryFixId = "repair_registry_lang", PrimaryFixLabel = $"Repair Registry & Align Language ({preferredLang})",
                 RequiresElevation = true, IsSafeForFixAll = true, TargetPath = install.RootPath, ExtraArg = preferredLang
             });
@@ -319,20 +316,6 @@ public sealed class DiagnosticsEngine
                 Severity = DiagnosticSeverity.Healthy,
                 Finding = $"Install Dir valid; language aligned ({regHkcuLang}).",
                 Explanation = "Registry keys match the installed language pack files."
-            });
-        }
-
-        // Legitimate CD-Key (ergc) presence check — never generates/pirates keys!
-        if (string.IsNullOrWhiteSpace(regErgc) || regErgc.Trim().Length < 16)
-        {
-            report.Issues.Add(new DiagnosticIssue
-            {
-                Id = "D4_ERGC", Category = "Registry & Language", Title = "Missing or Empty CD-Key Registry Entry (ergc)",
-                Severity = DiagnosticSeverity.Warning,
-                Finding = "HKLM\\...\\Red Alert 3\\ergc is missing or empty.",
-                Explanation = "Installing an EA language pack or moving the game can wipe ergc, causing 'Invalid CD-Key' errors on launch. Enter your own legitimate serial key (or run Steam's first-time setup).",
-                PrimaryFixId = "enter_cdkey", PrimaryFixLabel = "Enter My CD-Key...",
-                RequiresElevation = true, IsSafeForFixAll = false
             });
         }
 

@@ -130,6 +130,22 @@ public class DiagnosticsMatrixTests : IDisposable
         // On non-Steam install, paul.dll must NOT trigger a Steam SecuROM warning, and Steam Cloud must not flag
         Assert.DoesNotContain(report.Issues, i => i.Id == "D4_PAUL" && i.Severity == DiagnosticSeverity.Warning);
         Assert.DoesNotContain(report.Issues, i => i.Id == "D10_CLOUD" && i.Severity >= DiagnosticSeverity.Warning);
+        // Never nag players about CD-Keys (Steam Ultimate Collection uses %CDKEY% placeholder and non-Steam copies don't want DRM policing)
+        Assert.DoesNotContain(report.Issues, i => i.Id == "D4_ERGC");
+    }
+
+    [Fact]
+    public void Diagnostics_NeverEmitsMissingCdKeyWarningOnSteamUltimateCollection()
+    {
+        var dir = CreateMockInstall(steam: true, withDsound: true);
+        var install = new GameInstallation { RootPath = dir, Kind = InstallKind.Steam, DisplayName = "Steam UC" };
+        var engine = new DiagnosticsEngine(Path.Combine(_tempRoot, "Profiles"), Path.Combine(_tempRoot, "Vault"));
+
+        foreach (var net in new[] { TargetNetwork.CncOnline, TargetNetwork.Ra3BattleNet, TargetNetwork.OfflineGeneral })
+        {
+            var report = engine.RunCheckup(install, net, new DoctorSettings());
+            Assert.DoesNotContain(report.Issues, i => i.Id == "D4_ERGC");
+        }
     }
 
     [Fact]
