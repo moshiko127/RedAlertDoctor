@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.Win32;
@@ -123,30 +124,82 @@ public sealed class InstallationDiscoveryService
         if (!string.IsNullOrWhiteSpace(customExePath))
             exeCandidates.Add(customExePath);
 
-        exeCandidates.Add(Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "Programs", "RA3BattleNet", "Ra3.BattleNet.Desktop.exe"));
+        // 1. Live running RA3 Battle.net process (catches ANY custom install directory immediately!)
+        foreach (var procName in new[] { "Ra3.BattleNet.Desktop", "Ra3.BattleNet.Client" })
+        {
+            try
+            {
+                foreach (var p in Process.GetProcessesByName(procName))
+                {
+                    try
+                    {
+                        var path = p.MainModule?.FileName;
+                        if (!string.IsNullOrWhiteSpace(path)) exeCandidates.Add(path);
+                    }
+                    catch { }
+                    finally { p.Dispose(); }
+                }
+            }
+            catch { }
+        }
 
-        foreach (var view in new[] { RegistryView.Registry32, RegistryView.Registry64 })
+        // 2. Standard per-user install location
+        var localPrograms = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "Programs", "RA3BattleNet");
+        exeCandidates.Add(Path.Combine(localPrograms, "Ra3.BattleNet.Desktop.exe"));
+        exeCandidates.Add(Path.Combine(localPrograms, "Ra3.BattleNet.Client.exe"));
+
+        // 3. Registry App Paths & Uninstall entries (HKCU & HKLM, 32-bit & 64-bit)
+        foreach (var view in new[] { RegistryView.Registry64, RegistryView.Registry32 })
         {
             foreach (var hive in new[] { RegistryHive.CurrentUser, RegistryHive.LocalMachine })
             {
                 TryAddRegistryFile(hive, view,
-                    @"Software\Microsoft\Windows\CurrentVersion\App Paths\Ra3.BattleNet.Client.exe", "", exeCandidates);
-                TryAddRegistryFile(hive, view,
                     @"Software\Microsoft\Windows\CurrentVersion\App Paths\Ra3.BattleNet.Desktop.exe", "", exeCandidates);
+                TryAddRegistryFile(hive, view,
+                    @"Software\Microsoft\Windows\CurrentVersion\App Paths\Ra3.BattleNet.Client.exe", "", exeCandidates);
+                TryScanUninstallForBattleNet(hive, view, exeCandidates);
             }
         }
 
+        // 4. Common custom folders across all fixed drives (e.g., D:\RA3BattleNet, C:\Games\RA3BattleNet)
+        foreach (var drive in DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed && d.IsReady))
+        {
+            var root = drive.RootDirectory.FullName;
+            foreach (var sub in new[] { "RA3BattleNet", @"Games\RA3BattleNet", @"Program Files\RA3BattleNet", @"Program Files (x86)\RA3BattleNet" })
+            {
+                var d = Path.Combine(root, sub);
+                exeCandidates.Add(Path.Combine(d, "Ra3.BattleNet.Desktop.exe"));
+                exeCandidates.Add(Path.Combine(d, "Ra3.BattleNet.Client.exe"));
+            }
+        }
+
+        var jsonOpts = new JsonDocumentOptions { AllowTrailingCommas = true, CommentHandling = JsonCommentHandling.Skip };
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
         foreach (var exe in exeCandidates)
         {
-            if (string.IsNullOrWhiteSpace(exe) || !File.Exists(exe)) continue;
-            var dir = Path.GetDirectoryName(exe)!;
+            if (string.IsNullOrWhiteSpace(exe)) continue;
+            string fullExe;
+            try { fullExe = Path.GetFullPath(exe.Trim().Trim('"')); } catch { continue; }
+            if (!seen.Add(fullExe) || !File.Exists(fullExe)) continue;
+
+            var dir = Path.GetDirectoryName(fullExe)!;
             var dataDir = Path.Combine(dir, "RA3BattleNetData");
             var settingsPath = Path.Combine(dataDir, "Settings.json");
+            if (!File.Exists(settingsPath))
+            {
+                var legacySettings = Path.Combine(dir, "Settings.json");
+                if (File.Exists(legacySettings)) settingsPath = legacySettings;
+            }
+
             var nativeDll = Path.Combine(dataDir, "Contents", "NativeDll.dll");
             if (!File.Exists(nativeDll))
                 nativeDll = Path.Combine(dir, "contents", "NativeDll.dll");
+            var easyHookDll = Path.Combine(dir, "ThirdParty", "EasyHook32.dll");
+            if (!File.Exists(easyHookDll))
+                easyHookDll = Path.Combine(dir, "EasyHook32.dll");
 
             string? configuredGamePath = null;
             bool connectToCncOnline = false;
@@ -157,7 +210,7 @@ public sealed class InstallationDiscoveryService
                 try
                 {
                     settingsLastWriteUtc = new DateTimeOffset(File.GetLastWriteTimeUtc(settingsPath), TimeSpan.Zero);
-                    using var doc = JsonDocument.Parse(File.ReadAllText(settingsPath));
+                    using var doc = JsonDocument.Parse(File.ReadAllText(settingsPath), jsonOpts);
                     if (doc.RootElement.TryGetProperty("GamePath", out var gp) && gp.ValueKind == JsonValueKind.String)
                         configuredGamePath = gp.GetString();
                     if (doc.RootElement.TryGetProperty("ConnectToCncOnline", out var cco) && cco.ValueKind == JsonValueKind.True)
@@ -171,9 +224,10 @@ public sealed class InstallationDiscoveryService
             return new BattleNetClientInfo
             {
                 InstallDir = dir,
-                DesktopExePath = exe,
+                DesktopExePath = fullExe,
                 SettingsJsonPath = settingsPath,
                 NativeDllPath = File.Exists(nativeDll) ? nativeDll : null,
+                EasyHookDllPath = File.Exists(easyHookDll) ? easyHookDll : null,
                 ConfiguredGamePath = configuredGamePath,
                 ConnectToCncOnline = connectToCncOnline,
                 ShutdownWhenCloseWindow = shutdownWhenClose,
@@ -182,6 +236,43 @@ public sealed class InstallationDiscoveryService
         }
 
         return null;
+    }
+
+    private static void TryScanUninstallForBattleNet(RegistryHive hive, RegistryView view, List<string> output)
+    {
+        try
+        {
+            using var baseKey = RegistryKey.OpenBaseKey(hive, view);
+            using var uninst = baseKey.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall", false);
+            if (uninst is null) return;
+            foreach (var subName in uninst.GetSubKeyNames())
+            {
+                try
+                {
+                    using var sub = uninst.OpenSubKey(subName, false);
+                    var displayName = sub?.GetValue("DisplayName")?.ToString() ?? "";
+                    if (!displayName.Contains("RA3BattleNet", StringComparison.OrdinalIgnoreCase) &&
+                        !displayName.Contains("RA3 BattleNet", StringComparison.OrdinalIgnoreCase) &&
+                        !displayName.Contains("红警3战网", StringComparison.OrdinalIgnoreCase))
+                        continue;
+
+                    var loc = sub?.GetValue("InstallLocation")?.ToString()?.Trim('"');
+                    if (string.IsNullOrWhiteSpace(loc))
+                    {
+                        var uninstStr = sub?.GetValue("UninstallString")?.ToString()?.Trim('"');
+                        if (!string.IsNullOrWhiteSpace(uninstStr))
+                            loc = Path.GetDirectoryName(uninstStr);
+                    }
+                    if (!string.IsNullOrWhiteSpace(loc))
+                    {
+                        output.Add(Path.Combine(loc, "Ra3.BattleNet.Desktop.exe"));
+                        output.Add(Path.Combine(loc, "Ra3.BattleNet.Client.exe"));
+                    }
+                }
+                catch { }
+            }
+        }
+        catch { }
     }
 
     public string? FindBattleLabExe()

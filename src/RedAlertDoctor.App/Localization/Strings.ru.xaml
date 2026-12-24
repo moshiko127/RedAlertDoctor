@@ -7,7 +7,7 @@
     <sys:String x:Key="BrandTitle">RED ALERT DOCTOR</sys:String>
     <sys:String x:Key="BrandSubtitle">Сеть и диагностика Red Alert 3</sys:String>
     <sys:String x:Key="StatusReady">Red Alert Doctor готов к работе.</sys:String>
-    <sys:String x:Key="StatusFooterVersion">v1.2.1 · Обратимые резервные копии</sys:String>
+    <sys:String x:Key="StatusFooterVersion">v1.2.2 · Обратимые резервные копии</sys:String>
 
     <!-- Language & Theme Controls -->
     <sys:String x:Key="ThemeSystem">Авто (Система)</sys:String>

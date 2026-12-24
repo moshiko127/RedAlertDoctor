@@ -186,9 +186,43 @@ public sealed class RepairExecutor
                     return new RepairResult(true, "Closed stale RA3 Battle.net client.");
 
                 case "create_mirror":
-                    var bn = _discovery.FindBattleNetClient(settings.CustomBattleNetExePath);
-                    var status = _mirrorSvc.CreateMirror(install, bn?.SettingsJsonPath, includeDxvk: false, backups);
+                    var mirrorSourceRoot = !string.IsNullOrWhiteSpace(targetPath) && Directory.Exists(targetPath)
+                        ? targetPath
+                        : install.RootPath;
+                    var mirrorInstall = mirrorSourceRoot.Equals(install.RootPath, StringComparison.OrdinalIgnoreCase)
+                        ? install
+                        : new GameInstallation { RootPath = mirrorSourceRoot, Kind = install.Kind };
+                    var bnSettingsForMirror = !string.IsNullOrWhiteSpace(extraArg)
+                        ? extraArg
+                        : _discovery.FindBattleNetClient(settings.CustomBattleNetExePath)?.SettingsJsonPath;
+                    var status = _mirrorSvc.CreateMirror(mirrorInstall, bnSettingsForMirror, includeDxvk: false, backups);
+                    install.PairedBattleNetMirrorPath = mirrorInstall.PairedBattleNetMirrorPath;
                     return new RepairResult(status.IsActive, status.Message ?? "Zero-Conflict Mirror created.");
+
+                case "revert_mirror":
+                    var revRoot = !string.IsNullOrWhiteSpace(targetPath) && Directory.Exists(targetPath)
+                        ? targetPath
+                        : install.RootPath;
+                    var revInstall = revRoot.Equals(install.RootPath, StringComparison.OrdinalIgnoreCase)
+                        ? install
+                        : new GameInstallation { RootPath = revRoot, Kind = install.Kind };
+                    var bnSettingsForRevert = !string.IsNullOrWhiteSpace(extraArg)
+                        ? extraArg
+                        : _discovery.FindBattleNetClient(settings.CustomBattleNetExePath)?.SettingsJsonPath;
+                    _mirrorSvc.RevertMirror(revInstall, bnSettingsForRevert, backups);
+                    install.PairedBattleNetMirrorPath = null;
+                    return new RepairResult(true, "Zero-Conflict Mirror removed cleanly.");
+
+                case "pause_1128_for_bn":
+                    return PauseCommunityPatchSkuDefs(targetPath ?? install.RootPath, backups);
+
+                case "open_bn_folder":
+                    if (!string.IsNullOrWhiteSpace(targetPath) && Directory.Exists(targetPath))
+                    {
+                        Process.Start(new ProcessStartInfo(targetPath) { UseShellExecute = true });
+                        return new RepairResult(true, $"Opened {targetPath}.");
+                    }
+                    return new RepairResult(false, "RA3 Battle.net folder not found.");
 
                 case "clean_ifeo":
                     return CleanBrokenIfeo(backups);
@@ -338,6 +372,36 @@ public sealed class RepairExecutor
 
         backups.Commit(tx);
         return new RepairResult(true, "Enabled C&C:Online mode in Data\\Tacitus.ini.");
+    }
+
+    private static RepairResult PauseCommunityPatchSkuDefs(string rootDir, BackupService backups)
+    {
+        if (!Directory.Exists(rootDir))
+            return new RepairResult(false, "Game folder not found.");
+
+        var toPause = Directory.EnumerateFiles(rootDir, "RA3_*_1.1?.SkuDef")
+            .Where(f => f.EndsWith("_1.13.SkuDef", StringComparison.OrdinalIgnoreCase) ||
+                        f.EndsWith("_1.14.SkuDef", StringComparison.OrdinalIgnoreCase))
+            .Where(f =>
+            {
+                try { return File.ReadAllText(f).Contains("CommunityPatch", StringComparison.OrdinalIgnoreCase); }
+                catch { return false; }
+            })
+            .ToList();
+
+        if (toPause.Count == 0)
+            return new RepairResult(true, "No Community Patch 1.13/1.14 SkuDef files needed pausing.");
+
+        var tx = backups.BeginTransaction("pause_1128_for_bn", "Temporarily pause Community Patch 1.12.8 SkuDef(s) for RA3 Battle.net", BackupCategory.NetworkFiles);
+        foreach (var file in toPause)
+        {
+            var paused = file + ".disabled";
+            backups.BackupFile(tx, file);
+            backups.RecordCreatedFile(tx, paused);
+            File.Move(file, paused, overwrite: true);
+        }
+        backups.Commit(tx);
+        return new RepairResult(true, $"Paused {toPause.Count} Community Patch SkuDef file(s) so RA3 Battle.net loads vanilla 1.12 cleanly.");
     }
 
     private static RepairResult WriteCommunityPatchSkuDef(string rootDir, string lang, string version, BackupService backups)

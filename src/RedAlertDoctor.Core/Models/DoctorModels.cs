@@ -66,6 +66,7 @@ public sealed class BattleNetClientInfo
     public required string DesktopExePath { get; init; }
     public required string SettingsJsonPath { get; init; }
     public string? NativeDllPath { get; init; }
+    public string? EasyHookDllPath { get; init; }
     public string? ConfiguredGamePath { get; init; }
     public bool ConnectToCncOnline { get; init; }
     public string? ShutdownWhenCloseWindow { get; init; }

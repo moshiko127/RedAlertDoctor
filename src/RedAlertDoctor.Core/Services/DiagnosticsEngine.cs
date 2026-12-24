@@ -69,7 +69,7 @@ public sealed class DiagnosticsEngine
         CheckD2DuplicateProxies(report, inspectedRoot, dataDir, target);
         CheckD3IfeoHijacks(report, target);
         CheckD4RegistryLanguageAndCdKey(report, install, inspectedRoot, dataDir);
-        CheckD5VersionSkuDefAndCommunityPatch(report, inspectedRoot, dataDir, target);
+        CheckD5VersionSkuDefAndCommunityPatch(report, inspectedRoot, dataDir, target, useMirror);
         CheckD6LargeAddressAware(report, dataDir, target);
         CheckD7NonAsciiPaths(report, inspectedRoot);
         CheckD8OptionsIniHygiene(report);
@@ -192,7 +192,26 @@ public sealed class DiagnosticsEngine
     {
         bool hasDsound = File.Exists(Path.Combine(dataDir, "dsound.dll"));
         bool hasWinmm = File.Exists(Path.Combine(dataDir, "winmm.dll"));
+        bool hasRootDsound = File.Exists(Path.Combine(root, "dsound.dll"));
+        bool hasRootWinmm = File.Exists(Path.Combine(root, "winmm.dll"));
         bool hasRa3BnDelegate = CheckWinmmHasRa3BnDelegate(Path.Combine(root, "config.json"));
+
+        if (target == TargetNetwork.Ra3BattleNet && (hasRootDsound || hasRootWinmm))
+        {
+            var dllName = hasRootDsound ? "dsound.dll" : "winmm.dll";
+            report.Issues.Add(new DiagnosticIssue
+            {
+                Id = "D2", VariantKey = "D2_ROOT_PROXY", FormatArgs = [dllName], Category = "Network & Hooks",
+                Title = $"Stray {dllName} Found in Game Root Folder",
+                Severity = DiagnosticSeverity.Critical,
+                Finding = $"Found {dllName} inside '{root}' (outside Data\\).",
+                Explanation = "A proxy DLL placed in the game root folder can intercept RA3.exe / game launches and conflict with RA3 Battle.net.",
+                PrimaryFixId = hasRootDsound ? "disable_dsound" : "disable_winmm",
+                PrimaryFixLabel = $"Disable root {dllName}",
+                IsSafeForFixAll = true, TargetPath = root
+            });
+            return;
+        }
 
         if (hasDsound && hasWinmm)
         {
@@ -358,7 +377,7 @@ public sealed class DiagnosticsEngine
         }
     }
 
-    private static void CheckD5VersionSkuDefAndCommunityPatch(DiagnosticReport report, string inspectedRoot, string dataDir, TargetNetwork target)
+    private static void CheckD5VersionSkuDefAndCommunityPatch(DiagnosticReport report, string inspectedRoot, string dataDir, TargetNetwork target, bool useMirror)
     {
         bool has112 = File.Exists(Path.Combine(dataDir, "ra3_1.12.game"));
         if (!has112)
@@ -373,6 +392,38 @@ public sealed class DiagnosticsEngine
         }
 
         var cpSkuDef = Path.Combine(inspectedRoot, "CommunityPatch", "RA3_.SkuDef");
+        if (target == TargetNetwork.Ra3BattleNet && !useMirror && Directory.Exists(inspectedRoot))
+        {
+            var cpBlockingSkuDefs = Directory.EnumerateFiles(inspectedRoot, "RA3_*_1.1?.SkuDef")
+                .Where(f => f.EndsWith("_1.13.SkuDef", StringComparison.OrdinalIgnoreCase) ||
+                            f.EndsWith("_1.14.SkuDef", StringComparison.OrdinalIgnoreCase))
+                .Where(f =>
+                {
+                    try { return File.ReadAllText(f).Contains("CommunityPatch", StringComparison.OrdinalIgnoreCase); }
+                    catch { return false; }
+                })
+                .Select(Path.GetFileName)
+                .Where(n => !string.IsNullOrWhiteSpace(n))
+                .ToList();
+
+            if (cpBlockingSkuDefs.Count > 0)
+            {
+                report.Issues.Add(new DiagnosticIssue
+                {
+                    Id = "D5_BN_CP", VariantKey = "D5_BN_CP_CONFLICT",
+                    FormatArgs = [string.Join(", ", cpBlockingSkuDefs)],
+                    Category = "Game Integrity & Patches",
+                    Title = "CRITICAL: Community Patch 1.12.8 SkuDef Active in Battle.net Folder",
+                    Severity = DiagnosticSeverity.Critical,
+                    Finding = $"Found Community Patch SkuDef(s): {string.Join(", ", cpBlockingSkuDefs)}.",
+                    Explanation = "RA3 Battle.net expects vanilla 1.12; loading Community Patch 1.12.8 on Battle.net causes version mismatches and prevents joining Battle.net rooms. Enable Zero-Conflict Mirror (keeps 1.12.8 untouched for C&C:Online!) or pause these SkuDefs.",
+                    PrimaryFixId = "create_mirror", PrimaryFixLabel = "Create Zero-Conflict Mirror (~10 MB)",
+                    SecondaryFixId = "pause_1128_for_bn", SecondaryFixLabel = "Pause 1.12.8 SkuDef for Battle.net",
+                    IsSafeForFixAll = false, TargetPath = inspectedRoot
+                });
+            }
+        }
+
         if (target == TargetNetwork.CncOnline && File.Exists(cpSkuDef))
         {
             var lang = DetectInstalledSkuDefLanguages(inspectedRoot).FirstOrDefault() ?? "english";
@@ -640,6 +691,20 @@ public sealed class DiagnosticsEngine
             !string.IsNullOrWhiteSpace(install.PairedBattleNetMirrorPath) ? install.PairedBattleNetMirrorPath : install.RootPath);
         var actualPath = InstallationDiscoveryService.NormalizeDir(bn.ConfiguredGamePath);
 
+        if (bn.NativeDllPath is null)
+        {
+            report.Issues.Add(new DiagnosticIssue
+            {
+                Id = "D11_NATIVEDLL", VariantKey = "D11_NATIVEDLL_MISSING", FormatArgs = [bn.InstallDir],
+                Category = "Network & Hooks", Title = "CRITICAL: RA3 Battle.net NativeDll.dll Missing (Quarantined by Antivirus?)",
+                Severity = DiagnosticSeverity.Critical,
+                Finding = $"NativeDll.dll was not found inside '{bn.InstallDir}'.",
+                Explanation = "Without NativeDll.dll, RA3 Battle.net cannot connect to Battle.net servers. Windows Defender or third-party antivirus software frequently quarantines NativeDll.dll — restore it from Protection History, add an exclusion for the RA3BattleNet folder, and reopen RA3 Battle.net so it redownloads.",
+                PrimaryFixId = "open_bn_folder", PrimaryFixLabel = "Open RA3BattleNet Folder",
+                TargetPath = bn.InstallDir
+            });
+        }
+
         if (!string.Equals(expectedPath, actualPath, StringComparison.OrdinalIgnoreCase))
         {
             report.Issues.Add(new DiagnosticIssue
@@ -652,13 +717,13 @@ public sealed class DiagnosticsEngine
                 IsSafeForFixAll = true, TargetPath = bn.SettingsJsonPath, ExtraArg = expectedPath + "\\"
             });
         }
-        else
+        else if (bn.NativeDllPath is not null)
         {
             report.Issues.Add(new DiagnosticIssue
             {
-                Id = "D11", VariantKey = "D11_HEALTHY", FormatArgs = [Path.GetFileName(bn.DesktopExePath), bn.NativeDllPath is not null ? "OK" : "missing"], Category = "Network & Hooks", Title = "RA3 Battle.net Client & NativeDll",
+                Id = "D11", VariantKey = "D11_HEALTHY", FormatArgs = [Path.GetFileName(bn.DesktopExePath), "OK"], Category = "Network & Hooks", Title = "RA3 Battle.net Client & NativeDll",
                 Severity = DiagnosticSeverity.Healthy,
-                Finding = $"Detected {Path.GetFileName(bn.DesktopExePath)} (NativeDll {(bn.NativeDllPath is not null ? "OK" : "missing")}) aligned with target folder.",
+                Finding = $"Detected {Path.GetFileName(bn.DesktopExePath)} (NativeDll OK) aligned with target folder.",
                 Explanation = "RA3 Battle.net client is installed and configured for the active folder."
             });
         }

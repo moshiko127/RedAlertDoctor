@@ -484,8 +484,20 @@ public partial class MainWindow : Window
             }
             catch (UnauthorizedAccessException)
             {
-                // Fall back gracefully to in-place switching if Program Files requires UAC
-                SetStatus("Skipped auto-mirror (requires Administrator rights); using safe in-place switching instead.");
+                var bn = _discovery.FindBattleNetClient(_settings.CustomBattleNetExePath);
+                var plan = new ElevatedRepairPlan
+                {
+                    BackupsRoot = _backups.BackupsRoot,
+                    Steps = [new ElevatedRepairStep { FixId = "create_mirror", TargetPath = _selectedInstall.RootPath, ExtraArg = bn?.SettingsJsonPath }]
+                };
+                if (RepairExecutor.RunElevatedPlan(Environment.ProcessPath!, plan))
+                {
+                    UpdateMirrorCard();
+                }
+                else
+                {
+                    SetStatus("Skipped auto-mirror (elevation declined); using safe in-place switching instead.");
+                }
             }
             catch
             {
@@ -578,8 +590,26 @@ public partial class MainWindow : Window
         }
         catch (UnauthorizedAccessException)
         {
-            MessageBox.Show("Writing next to Program Files requires Administrator rights. Right-click Red Alert Doctor -> Run as Administrator once to create the mirror.",
-                "Elevation Required", MessageBoxButton.OK, MessageBoxImage.Warning);
+            var bn = _discovery.FindBattleNetClient(_settings.CustomBattleNetExePath);
+            var plan = new ElevatedRepairPlan
+            {
+                BackupsRoot = _backups.BackupsRoot,
+                Steps = [new ElevatedRepairStep { FixId = "create_mirror", TargetPath = _selectedInstall.RootPath, ExtraArg = bn?.SettingsJsonPath }]
+            };
+            if (RepairExecutor.RunElevatedPlan(Environment.ProcessPath!, plan))
+            {
+                UpdateMirrorCard();
+                UpdateSmartMirrorVisibility();
+                RunCheckup();
+                SetStatus("Zero-Conflict Mirror created with Administrator permission.");
+                MessageBox.Show("Zero-Conflict Mirror created cleanly! RA3 Battle.net now points to your isolated mirror.",
+                    "Zero-Conflict Mode Active", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            else
+            {
+                MessageBox.Show("Administrator permission (UAC) was cancelled. Could not create mirror inside Program Files.",
+                    "Elevation Required", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
         catch (Exception ex)
         {
@@ -602,6 +632,22 @@ public partial class MainWindow : Window
             UpdateSmartMirrorVisibility();
             RunCheckup();
             SetStatus("Zero-Conflict Mirror removed cleanly.");
+        }
+        catch (UnauthorizedAccessException)
+        {
+            var bn = _discovery.FindBattleNetClient(_settings.CustomBattleNetExePath);
+            var plan = new ElevatedRepairPlan
+            {
+                BackupsRoot = _backups.BackupsRoot,
+                Steps = [new ElevatedRepairStep { FixId = "revert_mirror", TargetPath = _selectedInstall.RootPath, ExtraArg = bn?.SettingsJsonPath }]
+            };
+            if (RepairExecutor.RunElevatedPlan(Environment.ProcessPath!, plan))
+            {
+                UpdateMirrorCard();
+                UpdateSmartMirrorVisibility();
+                RunCheckup();
+                SetStatus("Zero-Conflict Mirror removed cleanly with Administrator permission.");
+            }
         }
         catch (Exception ex)
         {
@@ -659,7 +705,7 @@ public partial class MainWindow : Window
 
         var profiles = _profileSvc.LoadProfiles(_settings);
         var active = _profileSvc.GetCurrentProfileName();
-        var reportText = SupportReportService.BuildRedactedReport(_lastReport, "1.2.1", profiles.Count, active);
+        var reportText = SupportReportService.BuildRedactedReport(_lastReport, "1.2.2", profiles.Count, active);
         Clipboard.SetText(reportText);
         SetStatus("Copied redacted Diagnostic Support Report to clipboard (ready to paste in Discord).");
         MessageBox.Show("Copied clean, redacted Diagnostic Support Report to your clipboard!\n\n(Your Windows username and login details are automatically stripped — safe to paste in Discord.)",

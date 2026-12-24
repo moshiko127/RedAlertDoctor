@@ -64,8 +64,8 @@ Tailors every check and fix to your chosen target network:
 ## Download & Installation
 
 1. Go to the [**Latest Release**](https://github.com/moshiko127/RedAlertDoctor/releases/latest).
-2. Download **`RedAlertDoctor-Setup-v1.2.1.exe`** (~1.37 MB) — installs per-user (no admin required), offers optional Quick-Launch Desktop shortcuts, automatically checks/installs Microsoft `.NET 8 Desktop Runtime (x64)` if missing, and registers the built-in **Selective Uninstaller**.
-   - Or download the portable single-file **`RedAlertDoctor.exe`** (~1.75 MB) if you already have `.NET 8 Desktop Runtime (x64)` installed.
+2. Download **`RedAlertDoctor-Setup-v1.2.2.exe`** (~1.38 MB) — installs per-user (no admin required), offers optional Quick-Launch Desktop shortcuts, automatically downloads & installs Microsoft `.NET 8 Desktop Runtime (x64)` with proper UAC elevation if missing, and registers the built-in **Selective Uninstaller**.
+   - Or download the portable single-file **`RedAlertDoctor.exe`** (~1.76 MB) if you already have `.NET 8 Desktop Runtime (x64)` installed.
 
 ---
 

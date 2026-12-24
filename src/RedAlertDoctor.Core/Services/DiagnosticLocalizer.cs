@@ -49,7 +49,9 @@ public static class DiagnosticLocalizer
         ["restart_battlenet"] = ("הפעל מחדש RA3 Battle.net", "Перезапустить RA3 Battle.net"),
         ["clean_legacy_hosts"] = ("נטרל הפניות ישנות ב-hosts", "Отключить старые записи в hosts"),
         ["add_firewall_allow"] = ("הוסף כלל אישור בפיירוול", "Разрешить в брандмауэре"),
-        ["clear_profile_readonly"] = ("הסר סימון 'לקריאה בלבד'", "Снять атрибут «Только чтение»")
+        ["clear_profile_readonly"] = ("הסר סימון 'לקריאה בלבד'", "Снять атрибут «Только чтение»"),
+        ["pause_1128_for_bn"] = ("השהה SkuDef של 1.12.8 לבאטלנט", "Приостановить 1.12.8 SkuDef для Battle.net"),
+        ["open_bn_folder"] = ("פתח תיקיית RA3BattleNet", "Открыть папку RA3BattleNet")
     };
 
     private static readonly Dictionary<string, (IssueTemplate He, IssueTemplate Ru)> IssueTemplates = new(StringComparer.OrdinalIgnoreCase)
@@ -437,6 +439,30 @@ public static class DiagnosticLocalizer
             new("Правило брандмауэра Windows для ra3_1.12.game",
                 "Найдено активное разрешающее правило брандмауэра для этого ra3_1.12.game.",
                 "Брандмауэр Windows не будет блокировать сетевой P2P/NAT трафик.")
+        ),
+        ["D2_ROOT_PROXY"] = (
+            new("קובץ פרוקסי {0} חריג בתיקייה הראשית של המשחק",
+                "נמצא {0} בתיקיית השורש (מחוץ לתיקיית Data\\).",
+                "קובץ פרוקסי בתיקיית השורש עלול ליירט את המשחק ולהתנגש עם RA3 Battle.net."),
+            new("Лишний прокси-файл {0} в корневой папке игры",
+                "Файл {0} найден в корневой папке (вне Data\\).",
+                "Прокси-DLL в корне игры может конфликтовать с RA3 Battle.net.")
+        ),
+        ["D5_BN_CP_CONFLICT"] = (
+            new("קריטי: פאץ' הקהילה 1.12.8 (SkuDef) פעיל בתיקיית Battle.net",
+                "נמצאו קבצי SkuDef של פאץ' הקהילה: {0}.",
+                "RA3 Battle.net דורש גרסה 1.12 מקורית; טעינת פאץ' 1.12.8 בבאטלנט גורמת לשגיאת גרסה ומונעת כניסה לחדרים. הפעל Zero-Conflict Mirror (הכי מומלץ!) או השהה קבצים אלה."),
+            new("КРИТИЧНО: Community Patch 1.12.8 (SkuDef) активен в папке Battle.net",
+                "Найдены SkuDef патча сообщества: {0}.",
+                "RA3 Battle.net требует чистую версию 1.12; загрузка 1.12.8 вызывает несовпадение версий. Включите NTFS-зеркало или приостановите эти SkuDef.")
+        ),
+        ["D11_NATIVEDLL_MISSING"] = (
+            new("קריטי: NativeDll.dll של RA3 Battle.net חסר (נמחק ע\"י אנטי-וירוס?)",
+                "הקובץ NativeDll.dll לא נמצא בתוך '{0}'.",
+                "ללא NativeDll.dll, לקוח RA3 Battle.net לא יכול להתחבר לשרתים. Windows Defender או אנטי-וירוס מוחקים אותו לעיתים קרובות — שחזר אותו מהסגר, הוסף החרגה לתיקיית RA3BattleNet והפעל את באטלנט מחדש."),
+            new("КРИТИЧНО: Отсутствует NativeDll.dll (удалён антивирусом?)",
+                "Файл NativeDll.dll не найден в '{0}'.",
+                "Без NativeDll.dll RA3 Battle.net не может подключиться к серверам. Windows Defender часто отправляет его в карантин — восстановите файл, добавьте папку в исключения и перезапустите клиент.")
         ),
         ["D15_READONLY"] = (
             new("סימון 'לקריאה בלבד' (Read-Only) תקוע על קבצי פרופיל של RA3",

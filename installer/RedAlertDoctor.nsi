@@ -2,11 +2,12 @@
 !include "x64.nsh"
 
 !define APP_NAME "Red Alert Doctor"
-!define APP_VERSION "1.2.1"
+!define APP_VERSION "1.2.2"
 !define APP_EXE "RedAlertDoctor.exe"
 !define PUBLISHER "Red Alert 3 Community Tools"
 !define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\RedAlertDoctor"
 !define DOTNET8_URL "https://aka.ms/dotnet/8.0/windowsdesktop-runtime-win-x64.exe"
+!define DOTNET8_PAGE "https://dotnet.microsoft.com/en-us/download/dotnet/8.0"
 
 Name "${APP_NAME} v${APP_VERSION}"
 OutFile "..\dist\RedAlertDoctor-Setup-v${APP_VERSION}.exe"
@@ -35,41 +36,81 @@ SetCompressor /SOLID lzma
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "English"
 
-Function EnsureDotNet8DesktopRuntime
-  ; Check system-wide x64 .NET 8 Windows Desktop Runtime
+Function .onInit
+  ${IfNot} ${RunningX64}
+    MessageBox MB_OK|MB_ICONSTOP "Red Alert Doctor requires 64-bit Windows 10 or Windows 11."
+    Abort
+  ${EndIf}
+FunctionEnd
+
+Function HasDotNet8DesktopRuntime
+  ; Returns "1" on stack if .NET 8 Windows Desktop Runtime (x64) is present, otherwise "0"
   FindFirst $0 $1 "$PROGRAMFILES64\dotnet\shared\Microsoft.WindowsDesktop.App\8.*"
   StrCmp $1 "" check_local
     FindClose $0
-    DetailPrint ".NET 8 Desktop Runtime (x64) already installed."
+    Push "1"
     Return
 
   check_local:
   FindFirst $0 $1 "$LOCALAPPDATA\Microsoft\dotnet\shared\Microsoft.WindowsDesktop.App\8.*"
-  StrCmp $1 "" not_found
+  StrCmp $1 "" not_present
     FindClose $0
-    DetailPrint ".NET 8 Desktop Runtime (user install) already installed."
+    Push "1"
     Return
 
-  not_found:
-  MessageBox MB_YESNO|MB_ICONINFORMATION "Red Alert Doctor requires Microsoft .NET 8 Desktop Runtime (x64), which was not detected on this PC.$\r$\n$\r$\nDownload and install it automatically from Microsoft now? (~55 MB one-time Windows component)" IDNO skip_dotnet
-    DetailPrint "Downloading Microsoft .NET 8 Desktop Runtime (x64)..."
-    nsExec::ExecToLog 'powershell.exe -NoProfile -NonInteractive -Command "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -UseBasicParsing -Uri ''${DOTNET8_URL}'' -OutFile ''$TEMP\dotnet8-desktop-runtime-x64.exe''"'
-    Pop $2
-    IfFileExists "$TEMP\dotnet8-desktop-runtime-x64.exe" run_dotnet download_failed
+  not_present:
+  Push "0"
+FunctionEnd
+
+Function EnsureDotNet8DesktopRuntime
+  Call HasDotNet8DesktopRuntime
+  Pop $R0
+  StrCmp $R0 "1" already_installed
+
+  MessageBox MB_YESNO|MB_ICONINFORMATION "Red Alert Doctor requires Microsoft .NET 8 Desktop Runtime (x64), which is not installed on this PC yet.$\r$\n$\r$\nDownload and install it automatically from Microsoft now? (~55 MB one-time Windows component; Windows will ask for Administrator permission.)" IDNO skip_dotnet
+
+  Delete "$TEMP\dotnet8-desktop-runtime-x64.exe"
+  DetailPrint "Downloading Microsoft .NET 8 Desktop Runtime (x64)..."
+
+  ; Primary download via built-in Windows curl.exe (zero PowerShell quoting issues)
+  nsExec::ExecToLog '"$SYSDIR\curl.exe" -L --fail --silent --show-error -o "$TEMP\dotnet8-desktop-runtime-x64.exe" "${DOTNET8_URL}"'
+  Pop $2
+  IfFileExists "$TEMP\dotnet8-desktop-runtime-x64.exe" run_dotnet try_ps
+
+  try_ps:
+  DetailPrint "Trying PowerShell download fallback..."
+  nsExec::ExecToLog 'powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -UseBasicParsing -Uri $\"${DOTNET8_URL}$\" -OutFile $\"$TEMP\dotnet8-desktop-runtime-x64.exe$\""'
+  Pop $2
+  IfFileExists "$TEMP\dotnet8-desktop-runtime-x64.exe" run_dotnet download_failed
 
   run_dotnet:
-    DetailPrint "Installing Microsoft .NET 8 Desktop Runtime (x64)..."
-    ExecWait '"$TEMP\dotnet8-desktop-runtime-x64.exe" /install /passive /norestart' $3
-    Delete "$TEMP\dotnet8-desktop-runtime-x64.exe"
+  DetailPrint "Installing Microsoft .NET 8 Desktop Runtime (x64) — please approve Windows UAC prompt..."
+  ; MUST use ExecShellWait "runas" because our installer runs asInvoker while Microsoft's runtime installer requires Admin UAC!
+  ExecShellWait "runas" "$TEMP\dotnet8-desktop-runtime-x64.exe" "/install /passive /norestart"
+  Delete "$TEMP\dotnet8-desktop-runtime-x64.exe"
+
+  Call HasDotNet8DesktopRuntime
+  Pop $R1
+  StrCmp $R1 "1" install_ok
+    MessageBox MB_OK|MB_ICONEXCLAMATION "Microsoft .NET 8 Desktop Runtime (x64) was not detected after setup (UAC may have been cancelled).$\r$\n$\r$\nOpening Microsoft's official download page so you can install '.NET Desktop Runtime 8.0 (x64)' manually."
+    ExecShell "open" "${DOTNET8_PAGE}"
     Return
+
+  install_ok:
+  DetailPrint "Microsoft .NET 8 Desktop Runtime (x64) installed successfully."
+  Return
 
   download_failed:
-    MessageBox MB_OK|MB_ICONEXCLAMATION "Could not download .NET 8 Desktop Runtime automatically. Opening Microsoft's official download page in your browser."
-    ExecShell "open" "https://dotnet.microsoft.com/en-us/download/dotnet/8.0"
-    Return
+  MessageBox MB_OK|MB_ICONEXCLAMATION "Could not download .NET 8 Desktop Runtime automatically (check internet/firewall).$\r$\n$\r$\nOpening Microsoft's official download page — install '.NET Desktop Runtime 8.0 (x64)' and then launch Red Alert Doctor."
+  ExecShell "open" "${DOTNET8_PAGE}"
+  Return
 
   skip_dotnet:
-    DetailPrint "Skipped .NET 8 Desktop Runtime installation (user choice)."
+  MessageBox MB_OK|MB_ICONINFORMATION "Note: Red Alert Doctor will ask to install .NET 8 Desktop Runtime (x64) the first time you open it."
+  Return
+
+  already_installed:
+  DetailPrint ".NET 8 Desktop Runtime (x64) is already installed."
 FunctionEnd
 
 Section "Red Alert Doctor (Core Application)" SecCore
@@ -106,7 +147,7 @@ Section "Quick-Launch Network Shortcuts (C&C:Online + Battle.net)" SecQuickLaunc
 SectionEnd
 
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
-  !insertmacro MUI_DESCRIPTION_TEXT ${SecCore} "Installs Red Alert Doctor (lightweight ~1 MB build; automatically installs .NET 8 Desktop Runtime if missing) and registers the Selective Uninstaller."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecCore} "Installs Red Alert Doctor (lightweight ~1.4 MB build; automatically downloads & installs Microsoft .NET 8 Desktop Runtime if missing) and registers the Selective Uninstaller."
   !insertmacro MUI_DESCRIPTION_TEXT ${SecDesktop} "Places a Red Alert Doctor shortcut (with the Dr. Natasha icon) on your Desktop."
   !insertmacro MUI_DESCRIPTION_TEXT ${SecQuickLaunch} "Places 1-click 'Play RA3 - C&C Online' and 'Play RA3 - Battle.net' shortcuts on your Desktop that automatically switch profiles, close background auto-injectors, and launch cleanly."
 !insertmacro MUI_FUNCTION_DESCRIPTION_END

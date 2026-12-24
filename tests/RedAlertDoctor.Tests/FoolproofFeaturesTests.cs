@@ -201,9 +201,52 @@ public class FoolproofFeaturesTests : IDisposable
             ]
         };
 
-        var text = SupportReportService.BuildRedactedReport(report, "1.1.0", 4, "BroCCO");
-        Assert.Contains("Red Alert Doctor v1.1.0", text);
+        var text = SupportReportService.BuildRedactedReport(report, "1.2.2", 4, "BroCCO");
+        Assert.Contains("Red Alert Doctor v1.2.2", text);
         Assert.Contains("%USERPROFILE%", text);
         Assert.DoesNotContain(userProfile, text, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void BattleNetDiagnostics_FlagsMissingNativeDllAndCommunityPatchConflictAsCritical()
+    {
+        var gameDir = Path.Combine(_tempRoot, "RA3_BN_CP");
+        Directory.CreateDirectory(Path.Combine(gameDir, "Data"));
+        Directory.CreateDirectory(Path.Combine(gameDir, "CommunityPatch"));
+        File.WriteAllText(Path.Combine(gameDir, "RA3.exe"), "stub");
+        File.WriteAllText(Path.Combine(gameDir, "Data", "ra3_1.12.game"), "stub");
+        File.WriteAllText(Path.Combine(gameDir, "CommunityPatch", "RA3_.SkuDef"), "add-big cp.big\r\n");
+        File.WriteAllText(Path.Combine(gameDir, "RA3_english_1.13.SkuDef"), "set-exe Data\\RA3_1.12.game\r\nadd-config CommunityPatch\\RA3_.SkuDef\r\n");
+
+        var bnInfo = new BattleNetClientInfo
+        {
+            InstallDir = _tempRoot,
+            DesktopExePath = Path.Combine(_tempRoot, "Ra3.BattleNet.Desktop.exe"),
+            SettingsJsonPath = Path.Combine(_tempRoot, "Settings.json"),
+            NativeDllPath = null, // Simulates Windows Defender quarantine!
+            ConfiguredGamePath = gameDir + "\\"
+        };
+
+        var fakeProcs = new FakeProcessController();
+        var fakeFw = new FakeFirewallInspector();
+        fakeFw.AllowedPaths.Add(Path.GetFullPath(Path.Combine(gameDir, "Data", "ra3_1.12.game")));
+
+        var install = new GameInstallation { RootPath = gameDir, Kind = InstallKind.Steam, DisplayName = "Steam" };
+        var engine = new DiagnosticsEngine(Path.Combine(_tempRoot, "Profiles"), Path.Combine(_tempRoot, "Vault"), fakeProcs, _ => bnInfo, fakeFw, Path.Combine(_tempRoot, "empty_hosts"));
+        var executor = new RepairExecutor(Path.Combine(_tempRoot, "Profiles"), Path.Combine(_tempRoot, "Vault"), fakeProcs, fakeFw);
+        var backups = new BackupService(Path.Combine(_tempRoot, "Backups"));
+
+        var report = engine.RunCheckup(install, TargetNetwork.Ra3BattleNet, new DoctorSettings());
+
+        var nativeMissing = report.Issues.Single(i => i.Id == "D11_NATIVEDLL");
+        Assert.Equal(DiagnosticSeverity.Critical, nativeMissing.Severity);
+
+        var cpConflict = report.Issues.Single(i => i.Id == "D5_BN_CP");
+        Assert.Equal(DiagnosticSeverity.Critical, cpConflict.Severity);
+        Assert.Equal("pause_1128_for_bn", cpConflict.SecondaryFixId);
+
+        Assert.True(executor.ExecuteFix(cpConflict, install, TargetNetwork.Ra3BattleNet, new DoctorSettings(), backups, useSecondary: true).Success);
+        Assert.False(File.Exists(Path.Combine(gameDir, "RA3_english_1.13.SkuDef")));
+        Assert.True(File.Exists(Path.Combine(gameDir, "RA3_english_1.13.SkuDef.disabled")));
     }
 }

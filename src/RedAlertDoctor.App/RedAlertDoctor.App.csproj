@@ -9,7 +9,7 @@
     <AssemblyName>RedAlertDoctor</AssemblyName>
     <RootNamespace>RedAlertDoctor.App</RootNamespace>
     <ApplicationIcon>Assets\red_alert_doctor.ico</ApplicationIcon>
-    <Version>1.2.1</Version>
+    <Version>1.2.2</Version>
     <Product>Red Alert Doctor</Product>
     <Description>Diagnostic, Network Switcher &amp; Repair Utility for Command &amp; Conquer: Red Alert 3</Description>
   </PropertyGroup>
