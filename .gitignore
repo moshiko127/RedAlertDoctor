@@ -1,0 +1,9 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+dist/
+publish/
+.superpowers/
+src/RedAlertDoctor.App/Assets/icon_preview_256.png
