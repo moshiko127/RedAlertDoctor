@@ -149,13 +149,18 @@ public sealed class InstallationDiscoveryService
                 nativeDll = Path.Combine(dir, "contents", "NativeDll.dll");
 
             string? configuredGamePath = null;
+            bool connectToCncOnline = false;
+            DateTimeOffset? settingsLastWriteUtc = null;
             if (File.Exists(settingsPath))
             {
                 try
                 {
+                    settingsLastWriteUtc = new DateTimeOffset(File.GetLastWriteTimeUtc(settingsPath), TimeSpan.Zero);
                     using var doc = JsonDocument.Parse(File.ReadAllText(settingsPath));
                     if (doc.RootElement.TryGetProperty("GamePath", out var gp) && gp.ValueKind == JsonValueKind.String)
                         configuredGamePath = gp.GetString();
+                    if (doc.RootElement.TryGetProperty("ConnectToCncOnline", out var cco) && cco.ValueKind == JsonValueKind.True)
+                        connectToCncOnline = true;
                 }
                 catch { }
             }
@@ -166,7 +171,9 @@ public sealed class InstallationDiscoveryService
                 DesktopExePath = exe,
                 SettingsJsonPath = settingsPath,
                 NativeDllPath = File.Exists(nativeDll) ? nativeDll : null,
-                ConfiguredGamePath = configuredGamePath
+                ConfiguredGamePath = configuredGamePath,
+                ConnectToCncOnline = connectToCncOnline,
+                SettingsLastWriteUtc = settingsLastWriteUtc
             };
         }
 

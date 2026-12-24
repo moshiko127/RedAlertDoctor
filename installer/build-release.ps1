@@ -34,7 +34,8 @@ Copy-Item -Force (Join-Path $PublishDir 'RedAlertDoctor.exe') (Join-Path $DistDi
 $AppsDir = 'C:\My Code\RA3-Decomp\Apps'
 if (Test-Path $AppsDir) {
     Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $AppsDir 'RedAlertDoctor-Setup-v1.0.0.exe')
-    Copy-Item -Force (Join-Path $DistDir 'RedAlertDoctor-Setup-v1.0.1.exe') (Join-Path $AppsDir 'RedAlertDoctor-Setup-v1.0.1.exe')
+    Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $AppsDir 'RedAlertDoctor-Setup-v1.0.1.exe')
+    Copy-Item -Force (Join-Path $DistDir 'RedAlertDoctor-Setup-v1.0.2.exe') (Join-Path $AppsDir 'RedAlertDoctor-Setup-v1.0.2.exe')
     Copy-Item -Force (Join-Path $DistDir 'RedAlertDoctor.exe') (Join-Path $AppsDir 'RedAlertDoctor.exe')
     Write-Host "Copied release outputs to $AppsDir"
 }

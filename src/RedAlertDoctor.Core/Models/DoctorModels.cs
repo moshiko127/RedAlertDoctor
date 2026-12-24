@@ -52,6 +52,8 @@ public sealed class BattleNetClientInfo
     public required string SettingsJsonPath { get; init; }
     public string? NativeDllPath { get; init; }
     public string? ConfiguredGamePath { get; init; }
+    public bool ConnectToCncOnline { get; init; }
+    public DateTimeOffset? SettingsLastWriteUtc { get; init; }
 }
 
 public sealed class DoctorSettings

@@ -11,6 +11,13 @@ public sealed record MirrorStatus(bool IsActive, string? MirrorPath, string? Mes
 
 public sealed class MirrorService
 {
+    private readonly IProcessController _processController;
+
+    public MirrorService(IProcessController? processController = null)
+    {
+        _processController = processController ?? new WindowsProcessController();
+    }
+
     private static readonly HashSet<string> RootDirDenylist = new(StringComparer.OrdinalIgnoreCase)
     {
         "Data",
@@ -136,7 +143,7 @@ public sealed class MirrorService
             Path.Combine(mirrorRoot, InstallationDiscoveryService.MirrorMarkerFileName),
             JsonSerializer.Serialize(marker, new JsonSerializerOptions { WriteIndented = true }));
 
-        // 6. Update RA3 Battle.net Settings.json -> GamePath (with backup)
+        // 6. Update RA3 Battle.net Settings.json -> GamePath (closing running Battle.net first so it won't hold stale RAM or overwrite on exit!)
         var tx = backups.BeginTransaction(
             "enable_zero_conflict_mirror",
             $"Enable Zero-Conflict NTFS Mirror at {mirrorRoot}",
@@ -144,6 +151,7 @@ public sealed class MirrorService
 
         if (!string.IsNullOrWhiteSpace(battleNetSettingsPath) && File.Exists(battleNetSettingsPath))
         {
+            _processController.StopBattleNetClients();
             backups.BackupFile(tx, battleNetSettingsPath);
             UpdateBattleNetGamePath(battleNetSettingsPath, mirrorRoot + "\\");
         }
@@ -157,6 +165,9 @@ public sealed class MirrorService
     {
         var mirrorRoot = source.PairedBattleNetMirrorPath
             ?? new InstallationDiscoveryService().FindPairedMirror(source.RootPath);
+
+        // Close running Battle.net before reverting Settings.json so it won't overwrite the restored path on exit
+        _processController.StopBattleNetClients();
 
         // Restore Settings.json from backup transaction if present, otherwise point back to source.RootPath
         int restored = backups.RestoreCategory(BackupCategory.ZeroConflictMirror);
@@ -252,6 +263,14 @@ public sealed class MirrorService
         var node = JsonNode.Parse(File.ReadAllText(settingsJsonPath))?.AsObject()
             ?? throw new InvalidDataException("Invalid RA3 Battle.net Settings.json.");
         node["GamePath"] = newGamePath;
+        File.WriteAllText(settingsJsonPath, node.ToJsonString(new JsonSerializerOptions { WriteIndented = false }));
+    }
+
+    public static void SetBattleNetConnectToCncOnline(string settingsJsonPath, bool enabled)
+    {
+        var node = JsonNode.Parse(File.ReadAllText(settingsJsonPath))?.AsObject()
+            ?? throw new InvalidDataException("Invalid RA3 Battle.net Settings.json.");
+        node["ConnectToCncOnline"] = enabled;
         File.WriteAllText(settingsJsonPath, node.ToJsonString(new JsonSerializerOptions { WriteIndented = false }));
     }
 }

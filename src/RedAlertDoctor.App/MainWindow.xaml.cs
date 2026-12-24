@@ -4,6 +4,8 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using Microsoft.Win32;
 using RedAlertDoctor.App.Views;
 using RedAlertDoctor.Core.Models;
@@ -78,11 +80,63 @@ public partial class MainWindow : Window
     private TargetNetwork _switchTarget = TargetNetwork.CncOnline;
     private TargetNetwork _diagTarget = TargetNetwork.CncOnline;
     private DiagnosticReport? _lastReport;
+    private readonly string? _smokeTestOutputDir;
 
-    public MainWindow()
+    public MainWindow(string? smokeTestOutputDir = null)
     {
+        _smokeTestOutputDir = smokeTestOutputDir;
         InitializeComponent();
-        Loaded += (_, _) => InitializeState();
+        Loaded += async (_, _) =>
+        {
+            InitializeState();
+            if (!string.IsNullOrWhiteSpace(_smokeTestOutputDir))
+            {
+                await RunReadOnlySmokeTestAsync(_smokeTestOutputDir);
+            }
+        };
+    }
+
+    private async Task RunReadOnlySmokeTestAsync(string outputDir)
+    {
+        try
+        {
+            Directory.CreateDirectory(outputDir);
+            for (int tabIdx = 0; tabIdx < MainTabs.Items.Count; tabIdx++)
+            {
+                MainTabs.SelectedIndex = tabIdx;
+                await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.Render);
+                await Task.Delay(250);
+                CaptureVisualToPng(this, Path.Combine(outputDir, $"tab_{tabIdx}.png"));
+            }
+
+            // Also smoke-render BackupsWindow (the other window with <Run> bindings!)
+            var backupsWin = new BackupsWindow(_backups) { Owner = this, ShowInTaskbar = false };
+            backupsWin.Show();
+            await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.Render);
+            await Task.Delay(250);
+            CaptureVisualToPng(backupsWin, Path.Combine(outputDir, "backups_window.png"));
+            backupsWin.Close();
+
+            Application.Current.Shutdown(0);
+        }
+        catch (Exception ex)
+        {
+            File.WriteAllText(Path.Combine(outputDir, "smoke_error.txt"), ex.ToString());
+            Application.Current.Shutdown(98);
+        }
+    }
+
+    private static void CaptureVisualToPng(Window win, string pngPath)
+    {
+        win.UpdateLayout();
+        int width = Math.Max(1, (int)Math.Ceiling(win.ActualWidth));
+        int height = Math.Max(1, (int)Math.Ceiling(win.ActualHeight));
+        var rtb = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+        rtb.Render(win);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(rtb));
+        using var fs = File.Create(pngPath);
+        encoder.Save(fs);
     }
 
     private void InitializeState()
@@ -171,8 +225,8 @@ public partial class MainWindow : Window
         BtnEnableMirror.Visibility = status.IsActive ? Visibility.Collapsed : Visibility.Visible;
         BtnRevertMirror.Visibility = status.IsActive ? Visibility.Visible : Visibility.Collapsed;
         TxtMirrorStatusDesc.Text = status.IsActive
-            ? $"Active at: {status.MirrorPath}. RA3 Battle.net launches from this clean ~10 MB hardlink mirror while your primary folder stays untouched for C&C:Online."
-            : "Creates a lightweight NTFS hardlink mirror ('Red Alert 3 - BattleNet') with clean 1.12 + 4GB LAA and ZERO dsound.dll/Tacitus files, then points RA3 Battle.net to it. Even if you forget to open Doctor and click Battle.net or Steam directly, neither network can ever break the other!";
+            ? $"Active at: {status.MirrorPath}. RA3 Battle.net launches from this clean ~10 MB mirror while your primary folder stays untouched for C&C:Online. Doctor also closes Battle.net automatically when switching to C&C:Online so NativeDll.dll cannot auto-inject."
+            : "Creates a lightweight NTFS hardlink mirror ('Red Alert 3 - BattleNet') with clean 1.12 + 4GB LAA and ZERO dsound.dll/Tacitus files, then closes & updates RA3 Battle.net to use it. Combined with Doctor's auto-injector guard, neither network can ever conflict with the other!";
     }
 
     private void UpdateSwitchNetworkCards()
@@ -203,7 +257,9 @@ public partial class MainWindow : Window
         if (_switchTarget == TargetNetwork.CncOnline)
         {
             var mapped = _settings.CncOnlineProfile;
-            TxtTargetProfileName.Text = !string.IsNullOrWhiteSpace(mapped) ? mapped : ProfileService.SanitizeProfileName((string.IsNullOrWhiteSpace(current) ? "Player" : current) + "CCO");
+            TxtTargetProfileName.Text = !string.IsNullOrWhiteSpace(mapped)
+                ? mapped
+                : ProfileService.SuggestDefaultProfileName(current, TargetNetwork.CncOnline);
             TxtTargetProfileName.IsEnabled = true;
             TxtProfileHint.Text = !string.IsNullOrWhiteSpace(mapped)
                 ? $"Will activate existing C&C:Online profile '{mapped}'."
@@ -212,7 +268,9 @@ public partial class MainWindow : Window
         else if (_switchTarget == TargetNetwork.Ra3BattleNet)
         {
             var mapped = _settings.BattleNetProfile;
-            TxtTargetProfileName.Text = !string.IsNullOrWhiteSpace(mapped) ? mapped : ProfileService.SanitizeProfileName((string.IsNullOrWhiteSpace(current) ? "Player" : current) + "BN");
+            TxtTargetProfileName.Text = !string.IsNullOrWhiteSpace(mapped)
+                ? mapped
+                : ProfileService.SuggestDefaultProfileName(current, TargetNetwork.Ra3BattleNet);
             TxtTargetProfileName.IsEnabled = true;
             TxtProfileHint.Text = !string.IsNullOrWhiteSpace(mapped)
                 ? $"Will activate existing Battle.net profile '{mapped}'."
@@ -346,7 +404,7 @@ public partial class MainWindow : Window
             MessageBox.Show(
                 $"Zero-Conflict Mirror created successfully!\n\nLocation: {status.MirrorPath}\n\n" +
                 (bn is not null
-                    ? "RA3 Battle.net Settings.json has been pointed to this clean folder automatically."
+                    ? "RA3 Battle.net was cleanly closed (if running) and its Settings.json now points to this isolated folder. Remember: keep RA3 Battle.net closed when playing C&C:Online (Switch & Play handles this automatically!)."
                     : "Point RA3 Battle.net -> Settings -> Game Path to this folder."),
                 "Zero-Conflict Mode Active", MessageBoxButton.OK, MessageBoxImage.Information);
         }

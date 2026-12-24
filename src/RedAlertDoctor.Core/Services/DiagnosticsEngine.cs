@@ -10,6 +10,8 @@ public sealed class DiagnosticsEngine
     private readonly ProfileService _profileSvc;
     private readonly GpInfoVaultService _gpVault;
     private readonly InstallationDiscoveryService _discovery = new();
+    private readonly IProcessController _processController;
+    private readonly Func<string?, BattleNetClientInfo?> _battleNetFinder;
 
     public static readonly Dictionary<string, (string HklmLang, string HkcuLang)> LanguageRegistryMap = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -28,10 +30,16 @@ public sealed class DiagnosticsEngine
         ["chinese_s"] = ("Chinese_s", "Chinese_s")
     };
 
-    public DiagnosticsEngine(string? profilesRoot = null, string? vaultRoot = null)
+    public DiagnosticsEngine(
+        string? profilesRoot = null,
+        string? vaultRoot = null,
+        IProcessController? processController = null,
+        Func<string?, BattleNetClientInfo?>? battleNetFinder = null)
     {
         _profileSvc = new ProfileService(profilesRoot);
         _gpVault = new GpInfoVaultService(vaultRoot);
+        _processController = processController ?? new WindowsProcessController();
+        _battleNetFinder = battleNetFinder ?? _discovery.FindBattleNetClient;
     }
 
     public DiagnosticReport RunCheckup(GameInstallation install, TargetNetwork target, DoctorSettings settings)
@@ -62,6 +70,7 @@ public sealed class DiagnosticsEngine
         CheckD9WindowsStability(report, inspectedRoot, dataDir, install.Kind);
         CheckD10GpInfoAndSteamCloud(report, dataDir, install.Kind, target);
         CheckD11BattleNetClient(report, install, target, settings);
+        CheckD12RunningProcessConflicts(report, target, settings);
 
         return report;
     }
@@ -598,7 +607,7 @@ public sealed class DiagnosticsEngine
     {
         if (target != TargetNetwork.Ra3BattleNet) return;
 
-        var bn = _discovery.FindBattleNetClient(settings.CustomBattleNetExePath);
+        var bn = _battleNetFinder(settings.CustomBattleNetExePath);
         if (bn is null)
         {
             report.Issues.Add(new DiagnosticIssue
@@ -637,6 +646,80 @@ public sealed class DiagnosticsEngine
                 Finding = $"Detected {Path.GetFileName(bn.DesktopExePath)} (NativeDll {(bn.NativeDllPath is not null ? "OK" : "missing")}) aligned with target folder.",
                 Explanation = "RA3 Battle.net client is installed and configured for the active folder."
             });
+        }
+        if (bn.ConnectToCncOnline)
+        {
+            report.Issues.Add(new DiagnosticIssue
+            {
+                Id = "D11_CCO_FLAG", Category = "Network & Hooks", Title = "RA3 Battle.net Set to 'Connect to C&C:Online'",
+                Severity = DiagnosticSeverity.Warning,
+                Finding = "RA3BattleNetData\\Settings.json has ConnectToCncOnline = true.",
+                Explanation = "While this option is enabled, RA3 Battle.net routes your game to C&C:Online instead of RA3 Battle.net servers.",
+                PrimaryFixId = "disable_bn_cco_flag", PrimaryFixLabel = "Switch Back to Battle.net Server",
+                IsSafeForFixAll = true, TargetPath = bn.SettingsJsonPath
+            });
+        }
+    }
+
+    private void CheckD12RunningProcessConflicts(DiagnosticReport report, TargetNetwork target, DoctorSettings settings)
+    {
+        var runningBn = _processController.GetRunningBattleNetProcesses();
+        var runningGame = _processController.GetRunningGameProcesses();
+
+        if (runningGame.Count > 0)
+        {
+            var gameList = string.Join(", ", runningGame.Select(p => $"{p.ProcessName} (PID {p.ProcessId})"));
+            report.Issues.Add(new DiagnosticIssue
+            {
+                Id = "D12_GAME_RUNNING", Category = "Network & Hooks", Title = "Red Alert 3 Is Currently Running",
+                Severity = DiagnosticSeverity.Warning,
+                Finding = $"Detected active game process: {gameList}.",
+                Explanation = "Windows locks Data\\dsound.dll and active profile files while Red Alert 3 is running. Close the game before switching networks or applying fixes."
+            });
+        }
+
+        if (target == TargetNetwork.CncOnline || target == TargetNetwork.OfflineGeneral)
+        {
+            if (runningBn.Count > 0)
+            {
+                var bnList = string.Join(", ", runningBn.Select(p => $"{p.ProcessName} (PID {p.ProcessId})"));
+                report.Issues.Add(new DiagnosticIssue
+                {
+                    Id = "D12_BN_RUNNING", Category = "Network & Hooks", Title = "CRITICAL: RA3 Battle.net Running in Background (Auto-Injects NativeDll.dll!)",
+                    Severity = DiagnosticSeverity.Critical,
+                    Finding = $"Detected running Battle.net process(es): {bnList}.",
+                    Explanation = "RA3 Battle.net runs a background InjectorService that continuously scans for ANY ra3_1.12.game window and auto-injects NativeDll.dll — even when you launch from Steam or BattleLab for C&C:Online, and even with Zero-Conflict Mirror enabled! This causes a head-on double-hook collision with Tacitus (dsound.dll). Close RA3 Battle.net before playing C&C:Online.",
+                    PrimaryFixId = "stop_battlenet", PrimaryFixLabel = "Close RA3 Battle.net Now",
+                    IsSafeForFixAll = true
+                });
+            }
+            else
+            {
+                report.Issues.Add(new DiagnosticIssue
+                {
+                    Id = "D12_BN_RUNNING", Category = "Network & Hooks", Title = "Background Auto-Injector Isolation",
+                    Severity = DiagnosticSeverity.Healthy,
+                    Finding = "RA3 Battle.net Desktop is not running in the background.",
+                    Explanation = "No background NativeDll.dll auto-injection will interfere with C&C:Online or offline play."
+                });
+            }
+        }
+        else if (target == TargetNetwork.Ra3BattleNet && runningBn.Count > 0)
+        {
+            var bn = _battleNetFinder(settings.CustomBattleNetExePath);
+            if (bn?.SettingsLastWriteUtc is DateTimeOffset settingsWrittenUtc &&
+                runningBn.Any(p => p.StartTimeUtc.HasValue && p.StartTimeUtc.Value < settingsWrittenUtc))
+            {
+                report.Issues.Add(new DiagnosticIssue
+                {
+                    Id = "D12_BN_STALE", Category = "Network & Hooks", Title = "RA3 Battle.net Needs Restart to Load Updated GamePath",
+                    Severity = DiagnosticSeverity.Warning,
+                    Finding = "Ra3.BattleNet.Desktop.exe was started BEFORE Settings.json was last updated.",
+                    Explanation = "An already-running RA3 Battle.net client keeps the old GamePath in memory (still launching the non-mirror folder!) and can overwrite Settings.json on exit. Restart RA3 Battle.net so it loads your clean Zero-Conflict Mirror.",
+                    PrimaryFixId = "restart_battlenet", PrimaryFixLabel = "Restart RA3 Battle.net Now",
+                    IsSafeForFixAll = true
+                });
+            }
         }
     }
 

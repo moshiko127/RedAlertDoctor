@@ -47,7 +47,12 @@ public class UninstallCleanupTests : IDisposable
         File.WriteAllText(profileData, "PPK = 974094882400121WWW1\r\n");
         backups.Commit(txCamp);
 
-        var cleanup = new UninstallCleanupService(backups, settingsSvc);
+        var cleanup = new UninstallCleanupService(
+            backups,
+            settingsSvc,
+            new MirrorService(new FakeProcessController()),
+            installDiscoverer: _ => [],
+            battleNetFinder: _ => null);
         var inv = cleanup.Inspect();
         Assert.Equal(1, inv.NetworkFileTransactions);
         Assert.Equal(1, inv.ProfileAndCampaignTransactions);

@@ -24,13 +24,16 @@ public sealed class RepairExecutor
 {
     private readonly ProfileService _profileSvc;
     private readonly GpInfoVaultService _gpVault;
-    private readonly MirrorService _mirrorSvc = new();
+    private readonly IProcessController _processController;
+    private readonly MirrorService _mirrorSvc;
     private readonly InstallationDiscoveryService _discovery = new();
 
-    public RepairExecutor(string? profilesRoot = null, string? vaultRoot = null)
+    public RepairExecutor(string? profilesRoot = null, string? vaultRoot = null, IProcessController? processController = null)
     {
         _profileSvc = new ProfileService(profilesRoot);
         _gpVault = new GpInfoVaultService(vaultRoot);
+        _processController = processController ?? new WindowsProcessController();
+        _mirrorSvc = new MirrorService(_processController);
     }
 
     public static bool IsProcessElevated()
@@ -104,11 +107,42 @@ public sealed class RepairExecutor
                 case "align_bn_gamepath":
                     if (string.IsNullOrWhiteSpace(targetPath) || string.IsNullOrWhiteSpace(extraArg))
                         return new RepairResult(false, "Missing RA3 Battle.net Settings.json path.");
+                    _processController.StopBattleNetClients();
                     var tx = backups.BeginTransaction("align_bn_gamepath", "Align RA3 Battle.net GamePath", BackupCategory.ZeroConflictMirror);
                     backups.BackupFile(tx, targetPath);
                     MirrorService.UpdateBattleNetGamePath(targetPath, extraArg);
                     backups.Commit(tx);
-                    return new RepairResult(true, $"Updated RA3 Battle.net GamePath to {extraArg}.");
+                    return new RepairResult(true, $"Closed Battle.net (if open) and updated GamePath to {extraArg}.");
+
+                case "disable_bn_cco_flag":
+                    if (string.IsNullOrWhiteSpace(targetPath) || !File.Exists(targetPath))
+                        return new RepairResult(false, "Missing RA3 Battle.net Settings.json path.");
+                    _processController.StopBattleNetClients();
+                    var ccoTx = backups.BeginTransaction("disable_bn_cco_flag", "Disable ConnectToCncOnline in RA3 Battle.net Settings.json", BackupCategory.NetworkFiles);
+                    backups.BackupFile(ccoTx, targetPath);
+                    MirrorService.SetBattleNetConnectToCncOnline(targetPath, false);
+                    backups.Commit(ccoTx);
+                    return new RepairResult(true, "Switched RA3 Battle.net Settings.json back to Battle.net servers (ConnectToCncOnline = false).");
+
+                case "stop_battlenet":
+                    int stoppedCount = _processController.StopBattleNetClients();
+                    return new RepairResult(true, stoppedCount > 0
+                        ? $"Closed {stoppedCount} RA3 Battle.net background process(es). NativeDll.dll auto-injection is now stopped."
+                        : "RA3 Battle.net is already closed.");
+
+                case "restart_battlenet":
+                    _processController.StopBattleNetClients();
+                    var bnRestart = _discovery.FindBattleNetClient(settings.CustomBattleNetExePath);
+                    if (bnRestart is not null && File.Exists(bnRestart.DesktopExePath))
+                    {
+                        Process.Start(new ProcessStartInfo(bnRestart.DesktopExePath)
+                        {
+                            WorkingDirectory = bnRestart.InstallDir,
+                            UseShellExecute = true
+                        });
+                        return new RepairResult(true, "Restarted RA3 Battle.net Desktop so it loads the updated Settings.json.");
+                    }
+                    return new RepairResult(true, "Closed stale RA3 Battle.net client.");
 
                 case "create_mirror":
                     var bn = _discovery.FindBattleNetClient(settings.CustomBattleNetExePath);

@@ -19,18 +19,24 @@ public sealed class SwitchAndPlayService
     private readonly GpInfoVaultService _gpVault;
     private readonly MirrorService _mirrorSvc;
     private readonly RepairExecutor _repairExec;
+    private readonly IProcessController _processController;
     private readonly InstallationDiscoveryService _discovery = new();
+    private readonly Func<string?, BattleNetClientInfo?> _battleNetFinder;
 
     public SwitchAndPlayService(
         ProfileService? profileSvc = null,
         GpInfoVaultService? gpVault = null,
         MirrorService? mirrorSvc = null,
-        RepairExecutor? repairExec = null)
+        RepairExecutor? repairExec = null,
+        IProcessController? processController = null,
+        Func<string?, BattleNetClientInfo?>? battleNetFinder = null)
     {
+        _processController = processController ?? new WindowsProcessController();
         _profileSvc = profileSvc ?? new ProfileService();
         _gpVault = gpVault ?? new GpInfoVaultService();
-        _mirrorSvc = mirrorSvc ?? new MirrorService();
-        _repairExec = repairExec ?? new RepairExecutor(_profileSvc.ProfilesRoot);
+        _mirrorSvc = mirrorSvc ?? new MirrorService(_processController);
+        _repairExec = repairExec ?? new RepairExecutor(_profileSvc.ProfilesRoot, processController: _processController);
+        _battleNetFinder = battleNetFinder ?? _discovery.FindBattleNetClient;
     }
 
     public SwitchResult Prepare(
@@ -41,8 +47,28 @@ public sealed class SwitchAndPlayService
         BackupService backups)
     {
         var previousProfile = _profileSvc.GetCurrentProfileName();
+
+        // 0. Guard against running RA3 game process locking Data\dsound.dll or ignoring profile switch
+        var runningGames = _processController.GetRunningGameProcesses();
+        if (runningGames.Count > 0)
+        {
+            return new SwitchResult(
+                false,
+                previousProfile,
+                "Red Alert 3 is currently running. Please close the game before switching networks so files and profiles switch cleanly.");
+        }
+
         var mirrorStatus = _mirrorSvc.GetMirrorStatus(install);
         bool usingMirror = target == TargetNetwork.Ra3BattleNet && mirrorStatus.IsActive;
+        int stoppedBnCount = 0;
+
+        // 0b. CRITICAL: Stop background RA3 Battle.net client when switching to C&C:Online or Offline!
+        // Ra3.BattleNet.Desktop.exe runs a continuous background InjectorService (FindRa3AndInject) that
+        // automatically injects NativeDll.dll into ANY ra3_1.12.game process — even Steam/BattleLab launches!
+        if (target == TargetNetwork.CncOnline || target == TargetNetwork.OfflineGeneral)
+        {
+            stoppedBnCount = _processController.StopBattleNetClients();
+        }
 
         // 1. Ensure & activate dedicated per-network profile (inheriting graphics/hotkeys/campaign!)
         string activeProfile = _profileSvc.EnsureNetworkProfile(
@@ -91,6 +117,33 @@ public sealed class SwitchAndPlayService
                 if (!res.Success) return new SwitchResult(false, activeProfile, res.Message, res.RequiredElevation);
             }
 
+            // Ensure RA3 Battle.net Settings.json points to the exact clean target folder (mirror or primary)
+            // and is not set to ConnectToCncOnline=true; close stale Battle.net if needed so it reloads cleanly.
+            var bn = _battleNetFinder(settings.CustomBattleNetExePath);
+            if (bn is not null && File.Exists(bn.SettingsJsonPath))
+            {
+                var expectedRoot = InstallationDiscoveryService.NormalizeDir(usingMirror ? mirrorStatus.MirrorPath! : install.RootPath);
+                var actualRoot = InstallationDiscoveryService.NormalizeDir(bn.ConfiguredGamePath);
+
+                if (!string.Equals(expectedRoot, actualRoot, StringComparison.OrdinalIgnoreCase))
+                {
+                    _repairExec.ExecuteFixById("align_bn_gamepath", bn.SettingsJsonPath, expectedRoot + "\\", install, target, settings, backups);
+                }
+                if (bn.ConnectToCncOnline)
+                {
+                    _repairExec.ExecuteFixById("disable_bn_cco_flag", bn.SettingsJsonPath, null, install, target, settings, backups);
+                }
+
+                // If Battle.net was already running with an older Settings.json in memory, stop it so Launch starts fresh!
+                var refreshedBn = _battleNetFinder(settings.CustomBattleNetExePath);
+                var runningBn = _processController.GetRunningBattleNetProcesses();
+                if (refreshedBn?.SettingsLastWriteUtc is DateTimeOffset sw &&
+                    runningBn.Any(p => p.StartTimeUtc.HasValue && p.StartTimeUtc.Value < sw))
+                {
+                    _processController.StopBattleNetClients();
+                }
+            }
+
             _gpVault.SwapForNetwork(targetDataDir, TargetNetwork.Ra3BattleNet, backups);
         }
 
@@ -103,7 +156,11 @@ public sealed class SwitchAndPlayService
                     ? "Tacitus active & ready for C&C:Online"
                     : "Ready for Offline / Campaign";
 
-        return new SwitchResult(true, activeProfile, $"Active profile: '{activeProfile}'. {modeNote}.");
+        var bnNote = stoppedBnCount > 0
+            ? " Closed background RA3 Battle.net to prevent NativeDll.dll auto-injection."
+            : "";
+
+        return new SwitchResult(true, activeProfile, $"Active profile: '{activeProfile}'. {modeNote}.{bnNote}");
     }
 
     public RepairResult Launch(GameInstallation install, TargetNetwork target, DoctorSettings settings, bool passUi = true)
@@ -112,9 +169,17 @@ public sealed class SwitchAndPlayService
         {
             if (target == TargetNetwork.Ra3BattleNet)
             {
-                var bn = _discovery.FindBattleNetClient(settings.CustomBattleNetExePath);
+                var bn = _battleNetFinder(settings.CustomBattleNetExePath);
                 if (bn is null || !File.Exists(bn.DesktopExePath))
                     return new RepairResult(false, "RA3 Battle.net Desktop client not found. Please install it or configure its path.");
+
+                // Ensure any stale instance started prior to Settings.json edits is closed before launching fresh
+                var runningBn = _processController.GetRunningBattleNetProcesses();
+                if (bn.SettingsLastWriteUtc is DateTimeOffset sw &&
+                    runningBn.Any(p => p.StartTimeUtc.HasValue && p.StartTimeUtc.Value < sw))
+                {
+                    _processController.StopBattleNetClients();
+                }
 
                 Process.Start(new ProcessStartInfo(bn.DesktopExePath)
                 {

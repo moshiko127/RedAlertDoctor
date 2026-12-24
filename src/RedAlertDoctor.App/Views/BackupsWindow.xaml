@@ -21,7 +21,9 @@
 
         <ListBox x:Name="TransactionsList" Grid.Row="1"
                  Background="{StaticResource BgSurfaceBrush}" BorderBrush="{StaticResource BorderInkBrush}"
-                 Foreground="{StaticResource ClinicalWhiteBrush}" Padding="6">
+                 Foreground="{StaticResource ClinicalWhiteBrush}" Padding="6"
+                 HorizontalContentAlignment="Stretch"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
             <ListBox.ItemTemplate>
                 <DataTemplate>
                     <Border Style="{StaticResource ClipboardCard}" Margin="0,0,0,8" Padding="10">
@@ -30,12 +32,12 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <StackPanel>
-                                <TextBlock Text="{Binding Description}" FontWeight="SemiBold" FontSize="13" />
+                            <StackPanel Margin="0,0,12,0">
+                                <TextBlock Text="{Binding Description}" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap" />
                                 <TextBlock Foreground="{StaticResource MutedTextBrush}" FontSize="11.5" Margin="0,3,0,0">
-                                    <Run Text="{Binding Category}" />
+                                    <Run Text="{Binding Category, Mode=OneWay}" />
                                     <Run Text=" · " />
-                                    <Run Text="{Binding CreatedAtUtc, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss} UTC'}" />
+                                    <Run Text="{Binding CreatedAtUtc, Mode=OneWay, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss} UTC'}" />
                                 </TextBlock>
                             </StackPanel>
                             <Button Grid.Column="1" Content="Undo / Restore" Style="{StaticResource GoldButton}"

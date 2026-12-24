@@ -263,6 +263,15 @@ public sealed class ProfileService
         return profiles.OrderByDescending(p => Directory.GetLastWriteTimeUtc(p.FolderPath)).FirstOrDefault()?.Name;
     }
 
+    public static string SuggestDefaultProfileName(string? sourceName, TargetNetwork network)
+    {
+        if (network == TargetNetwork.OfflineGeneral)
+            return SanitizeProfileName(sourceName ?? "Player");
+
+        var suffix = network == TargetNetwork.CncOnline ? "CCO" : "BN";
+        return BuildDefaultProfileName(sourceName, suffix);
+    }
+
     private static string BuildDefaultProfileName(string? sourceName, string suffix)
     {
         var baseName = SanitizeProfileName(sourceName ?? "Player");

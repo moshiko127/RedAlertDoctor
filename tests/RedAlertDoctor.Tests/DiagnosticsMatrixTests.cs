@@ -90,7 +90,8 @@ public class DiagnosticsMatrixTests : IDisposable
         var dir = CreateMockInstall(steam: true, withDsound: true);
         var install = new GameInstallation { RootPath = dir, Kind = InstallKind.Steam, DisplayName = "Steam" };
         var backups = new BackupService(Path.Combine(_tempRoot, "Backups"));
-        var mirrorSvc = new MirrorService();
+        var noOpProcs = new FakeProcessController();
+        var mirrorSvc = new MirrorService(noOpProcs);
         mirrorSvc.CreateMirror(install, battleNetSettingsPath: null, includeDxvk: false, backups);
 
         var profilesRoot = Path.Combine(_tempRoot, "Profiles");
@@ -98,7 +99,7 @@ public class DiagnosticsMatrixTests : IDisposable
         File.WriteAllText(Path.Combine(profilesRoot, "directory.ini"),
             DirectoryIniCodec.Serialize(new DirectoryIniData(["Bro"], "Bro")));
 
-        var engine = new DiagnosticsEngine(profilesRoot, Path.Combine(_tempRoot, "Vault"));
+        var engine = new DiagnosticsEngine(profilesRoot, Path.Combine(_tempRoot, "Vault"), noOpProcs, _ => null);
         var settings = new DoctorSettings();
 
         // Battle.net diagnostics must inspect the clean mirror (D1 Healthy, D6 LAA Healthy!)
@@ -111,7 +112,9 @@ public class DiagnosticsMatrixTests : IDisposable
         var switchSvc = new SwitchAndPlayService(
             new ProfileService(profilesRoot),
             new GpInfoVaultService(Path.Combine(_tempRoot, "Vault")),
-            mirrorSvc);
+            mirrorSvc,
+            processController: noOpProcs,
+            battleNetFinder: _ => null);
 
         var result = switchSvc.Prepare(install, TargetNetwork.Ra3BattleNet, new SwitchOptions(), settings, backups);
         Assert.True(result.Success);

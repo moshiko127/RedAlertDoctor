@@ -25,18 +25,28 @@ public sealed class UninstallCleanupService
     private readonly BackupService _backups;
     private readonly DoctorSettingsService _settingsSvc;
     private readonly InstallationDiscoveryService _discovery = new();
-    private readonly MirrorService _mirrorSvc = new();
+    private readonly MirrorService _mirrorSvc;
+    private readonly Func<DoctorSettings, List<GameInstallation>> _installDiscoverer;
+    private readonly Func<string?, BattleNetClientInfo?> _battleNetFinder;
 
-    public UninstallCleanupService(BackupService? backups = null, DoctorSettingsService? settingsSvc = null)
+    public UninstallCleanupService(
+        BackupService? backups = null,
+        DoctorSettingsService? settingsSvc = null,
+        MirrorService? mirrorSvc = null,
+        Func<DoctorSettings, List<GameInstallation>>? installDiscoverer = null,
+        Func<string?, BattleNetClientInfo?>? battleNetFinder = null)
     {
         _backups = backups ?? new BackupService();
         _settingsSvc = settingsSvc ?? new DoctorSettingsService();
+        _mirrorSvc = mirrorSvc ?? new MirrorService();
+        _installDiscoverer = installDiscoverer ?? _discovery.DiscoverAll;
+        _battleNetFinder = battleNetFinder ?? _discovery.FindBattleNetClient;
     }
 
     public UninstallInventory Inspect()
     {
         var settings = _settingsSvc.Load();
-        var installs = _discovery.DiscoverAll(settings);
+        var installs = _installDiscoverer(settings);
         bool hasMirror = installs.Any(i => !string.IsNullOrWhiteSpace(i.PairedBattleNetMirrorPath));
         var txs = _backups.ListTransactions(includeRestored: false);
 
@@ -55,8 +65,8 @@ public sealed class UninstallCleanupService
 
         if (selection.RemoveZeroConflictMirror)
         {
-            var bn = _discovery.FindBattleNetClient(settings.CustomBattleNetExePath);
-            foreach (var install in _discovery.DiscoverAll(settings))
+            var bn = _battleNetFinder(settings.CustomBattleNetExePath);
+            foreach (var install in _installDiscoverer(settings))
             {
                 if (!string.IsNullOrWhiteSpace(install.PairedBattleNetMirrorPath))
                 {

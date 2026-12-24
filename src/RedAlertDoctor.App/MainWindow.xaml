@@ -139,7 +139,7 @@
                                     <StackPanel>
                                         <TextBlock Text="C&amp;C:ONLINE" FontWeight="Bold" FontSize="14.5" Foreground="{StaticResource GoldBrightBrush}" />
                                         <TextBlock Text="Tacitus · BattleLab · Patch 1.12.8" Foreground="{StaticResource InfoBrush}" FontSize="11.5" Margin="0,2,0,6" />
-                                        <TextBlock Text="Activates Data\dsound.dll, swaps gp.info to C&amp;C:Online, and switches to your dedicated *CCO profile."
+                                        <TextBlock Text="Activates Data\dsound.dll, closes any background Battle.net auto-injector, swaps gp.info, and switches to your *CCO profile."
                                                    Foreground="{StaticResource MutedTextBrush}" FontSize="11.5" TextWrapping="Wrap" />
                                     </StackPanel>
                                 </Border>
@@ -268,12 +268,17 @@
                         </Border>
 
                         <!-- Summary Bar -->
-                        <DockPanel Grid.Row="1" Margin="0,0,0,10">
-                            <TextBlock x:Name="TxtDiagSummary" Text="Run a checkup to inspect your installation."
+                        <Grid Grid.Row="1" Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="TxtDiagSummary" Grid.Column="0" Text="Run a checkup to inspect your installation."
                                        FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center" />
-                            <TextBlock x:Name="TxtDiagInspectedPath" Foreground="{StaticResource MutedTextBrush}"
-                                       FontSize="11.5" HorizontalAlignment="Right" VerticalAlignment="Center" />
-                        </DockPanel>
+                            <TextBlock x:Name="TxtDiagInspectedPath" Grid.Column="1" Foreground="{StaticResource MutedTextBrush}"
+                                       FontSize="11.5" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                       Margin="14,0,0,0" TextTrimming="CharacterEllipsis" />
+                        </Grid>
 
                         <!-- Diagnostic Issue Cards -->
                         <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
@@ -349,6 +354,8 @@
                                 </Grid.RowDefinitions>
 
                                 <ListBox x:Name="ProfilesListBox" Background="Transparent" BorderThickness="0"
+                                         HorizontalContentAlignment="Stretch"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                          SelectionChanged="OnProfileSelectionChanged">
                                     <ListBox.ItemTemplate>
                                         <DataTemplate>
@@ -373,9 +380,9 @@
                                                         </StackPanel>
                                                         <TextBlock Foreground="{StaticResource MutedTextBrush}" FontSize="11.5" Margin="0,4,0,0">
                                                             <Run Text="Campaign: " />
-                                                            <Run Text="{Binding CampaignSummary}" Foreground="{StaticResource ClinicalWhiteBrush}" />
+                                                            <Run Text="{Binding CampaignSummary, Mode=OneWay}" Foreground="{StaticResource ClinicalWhiteBrush}" />
                                                             <Run Text="   ·   Resolution: " />
-                                                            <Run Text="{Binding Resolution}" />
+                                                            <Run Text="{Binding Resolution, Mode=OneWay}" />
                                                         </TextBlock>
                                                     </StackPanel>
                                                 </Grid>
@@ -429,7 +436,7 @@
             <Border Grid.Row="1" Background="#0D1016" BorderBrush="{StaticResource BorderInkBrush}" BorderThickness="0,1,0,0" Padding="14,7">
                 <DockPanel>
                     <TextBlock x:Name="TxtStatusBar" Text="Red Alert Doctor ready." Foreground="{StaticResource MutedTextBrush}" FontSize="11.5" />
-                    <TextBlock Text="v1.0.1 · Reversible Backups Enabled" Foreground="#647088" FontSize="11" HorizontalAlignment="Right" />
+                    <TextBlock Text="v1.0.2 · Reversible Backups Enabled" Foreground="#647088" FontSize="11" HorizontalAlignment="Right" />
                 </DockPanel>
             </Border>
         </Grid>

@@ -139,7 +139,7 @@ public class ProfileAndMirrorTests : IDisposable
 
         var install = new GameInstallation { RootPath = sourceDir, Kind = InstallKind.Steam, DisplayName = "Test" };
         var backups = new BackupService(Path.Combine(_tempRoot, "Backups"));
-        var mirrorSvc = new MirrorService();
+        var mirrorSvc = new MirrorService(new FakeProcessController());
 
         var status = mirrorSvc.CreateMirror(install, bnSettingsPath, includeDxvk: false, backups);
 
