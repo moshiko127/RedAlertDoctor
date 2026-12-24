@@ -53,6 +53,7 @@ public sealed class BattleNetClientInfo
     public string? NativeDllPath { get; init; }
     public string? ConfiguredGamePath { get; init; }
     public bool ConnectToCncOnline { get; init; }
+    public string? ShutdownWhenCloseWindow { get; init; }
     public DateTimeOffset? SettingsLastWriteUtc { get; init; }
 }
 
@@ -66,6 +67,7 @@ public sealed class DoctorSettings
     public TargetNetwork LastTargetNetwork { get; set; } = TargetNetwork.CncOnline;
     public bool SyncGraphicsOnSwitch { get; set; } = true;
     public bool InheritCampaignOnCreate { get; set; } = true;
+    public bool AutoCreateMirrorOnBattleNetSwitch { get; set; } = true;
 }
 
 public sealed class BackupFileEntry

@@ -67,6 +67,7 @@ public sealed class CampaignUnlockService
             : null;
 
         string newPpk = PpkCodec.UnlockAllCampaigns(existingPpk);
+        NetworkMaintenanceService.ClearReadOnlyIfSet(profileDataPath);
         File.WriteAllText(profileDataPath, PpkCodec.FormatProfileDataIni(newPpk));
 
         if (includeMovies)
@@ -81,6 +82,7 @@ public sealed class CampaignUnlockService
                     existingMovies.Add(mv);
             }
             existingMovies.Sort(StringComparer.OrdinalIgnoreCase);
+            NetworkMaintenanceService.ClearReadOnlyIfSet(moviesPath);
             File.WriteAllText(moviesPath, string.Join("\r\n", existingMovies) + "\r\n");
         }
 

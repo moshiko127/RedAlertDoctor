@@ -26,14 +26,20 @@ public sealed class RepairExecutor
     private readonly GpInfoVaultService _gpVault;
     private readonly IProcessController _processController;
     private readonly MirrorService _mirrorSvc;
+    private readonly IFirewallInspector _firewallInspector;
     private readonly InstallationDiscoveryService _discovery = new();
 
-    public RepairExecutor(string? profilesRoot = null, string? vaultRoot = null, IProcessController? processController = null)
+    public RepairExecutor(
+        string? profilesRoot = null,
+        string? vaultRoot = null,
+        IProcessController? processController = null,
+        IFirewallInspector? firewallInspector = null)
     {
         _profileSvc = new ProfileService(profilesRoot);
         _gpVault = new GpInfoVaultService(vaultRoot);
         _processController = processController ?? new WindowsProcessController();
         _mirrorSvc = new MirrorService(_processController);
+        _firewallInspector = firewallInspector ?? new WindowsFirewallInspector();
     }
 
     public static bool IsProcessElevated()
@@ -123,6 +129,41 @@ public sealed class RepairExecutor
                     MirrorService.SetBattleNetConnectToCncOnline(targetPath, false);
                     backups.Commit(ccoTx);
                     return new RepairResult(true, "Switched RA3 Battle.net Settings.json back to Battle.net servers (ConnectToCncOnline = false).");
+
+                case "set_bn_close_shutdown":
+                    if (string.IsNullOrWhiteSpace(targetPath) || !File.Exists(targetPath))
+                        return new RepairResult(false, "Missing RA3 Battle.net Settings.json path.");
+                    _processController.StopBattleNetClients();
+                    var trayTx = backups.BeginTransaction("set_bn_close_shutdown", "Set RA3 Battle.net close button (X) to exit cleanly instead of minimizing to tray", BackupCategory.NetworkFiles);
+                    backups.BackupFile(trayTx, targetPath);
+                    MirrorService.SetBattleNetShutdownOnClose(targetPath, "shutdown");
+                    backups.Commit(trayTx);
+                    return new RepairResult(true, "Configured RA3 Battle.net to exit completely when you click X (prevents background tray auto-injection).");
+
+                case "clean_legacy_hosts":
+                    int cleanedHosts = NetworkMaintenanceService.CleanLegacyHostsEntries(targetPath, backups);
+                    return new RepairResult(true, cleanedHosts > 0
+                        ? $"Commented out {cleanedHosts} legacy GameSpy/EA hosts entry(ies) and flushed DNS cache."
+                        : "Windows hosts file is already clean.");
+
+                case "add_firewall_allow":
+                    if (string.IsNullOrWhiteSpace(targetPath) || !File.Exists(targetPath))
+                        return new RepairResult(false, "Missing ra3_1.12.game path for Firewall rule.");
+                    if (!IsProcessElevated())
+                        return new RepairResult(false, "Administrator permission (UAC) is required to add a Windows Firewall rule.", RequiredElevation: true);
+                    bool fwOk = _firewallInspector.EnsureAllowRuleForExecutable(targetPath, "Red Alert 3 (Red Alert Doctor)");
+                    return new RepairResult(fwOk, fwOk
+                        ? $"Added Windows Firewall Allow rules (In/Out) for {targetPath}."
+                        : "Failed to add Windows Firewall Allow rule via netsh.");
+
+                case "clear_profile_readonly":
+                    var root = targetPath ?? _profileSvc.ProfilesRoot;
+                    var roFiles = NetworkMaintenanceService.FindReadOnlyProfileFiles(root, extraArg);
+                    foreach (var f in roFiles)
+                        NetworkMaintenanceService.ClearReadOnlyIfSet(f);
+                    return new RepairResult(true, roFiles.Count > 0
+                        ? $"Cleared Read-Only flag on {roFiles.Count} profile file(s)."
+                        : "No Read-Only profile files found.");
 
                 case "stop_battlenet":
                     int stoppedCount = _processController.StopBattleNetClients();

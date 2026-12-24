@@ -52,7 +52,8 @@ public class UninstallCleanupTests : IDisposable
             settingsSvc,
             new MirrorService(new FakeProcessController()),
             installDiscoverer: _ => [],
-            battleNetFinder: _ => null);
+            battleNetFinder: _ => null,
+            shortcutSvc: new ShortcutService(Path.Combine(_tempRoot, "Desktop")));
         var inv = cleanup.Inspect();
         Assert.Equal(1, inv.NetworkFileTransactions);
         Assert.Equal(1, inv.ProfileAndCampaignTransactions);

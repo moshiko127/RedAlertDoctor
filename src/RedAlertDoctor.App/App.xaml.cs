@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Threading;
 using RedAlertDoctor.App.Views;
+using RedAlertDoctor.Core.Models;
 using RedAlertDoctor.Core.Services;
 
 namespace RedAlertDoctor.App;
@@ -34,6 +35,13 @@ public partial class App : Application
             return;
         }
 
+        if (args.Length >= 2 && args[0].Equals("--quick-launch", StringComparison.OrdinalIgnoreCase))
+        {
+            int code = RunHeadlessQuickLaunch(args[1]);
+            Shutdown(code);
+            return;
+        }
+
         if (args.Length >= 2 && args[0].Equals("--smoke-test-tabs", StringComparison.OrdinalIgnoreCase))
         {
             _smokeTestMode = true;
@@ -47,6 +55,80 @@ public partial class App : Application
         MainWindow = main;
         main.Closed += (_, _) => Shutdown(0);
         main.Show();
+    }
+
+    private static int RunHeadlessQuickLaunch(string networkArg)
+    {
+        TargetNetwork target = networkArg.Trim().ToLowerInvariant() switch
+        {
+            "cco" or "cnconline" or "cnc-online" => TargetNetwork.CncOnline,
+            "bn" or "battlenet" or "ra3bn" => TargetNetwork.Ra3BattleNet,
+            "offline" or "campaign" => TargetNetwork.OfflineGeneral,
+            _ => TargetNetwork.CncOnline
+        };
+
+        var settingsSvc = new DoctorSettingsService();
+        var settings = settingsSvc.Load();
+        var discovery = new InstallationDiscoveryService();
+        var installs = discovery.DiscoverAll(settings);
+        var install = installs.FirstOrDefault(i => i.RootPath.Equals(settings.SelectedInstallPath, StringComparison.OrdinalIgnoreCase))
+            ?? installs.FirstOrDefault();
+
+        if (install is null)
+        {
+            MessageBox.Show(
+                "Red Alert Doctor could not find your Red Alert 3 installation.\nOpen Red Alert Doctor once and select your game folder.",
+                "Red Alert Doctor — Quick Launch",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            return 2;
+        }
+
+        var backups = new BackupService();
+        var switchSvc = new SwitchAndPlayService();
+        var opts = new SwitchOptions
+        {
+            SyncGraphicsFromCurrent = settings.SyncGraphicsOnSwitch,
+            InheritCampaignProgress = settings.InheritCampaignOnCreate
+        };
+
+        var prep = switchSvc.Prepare(install, target, opts, settings, backups);
+        if (!prep.Success && prep.RequiredElevation)
+        {
+            var plan = new ElevatedRepairPlan
+            {
+                BackupsRoot = backups.BackupsRoot,
+                Steps =
+                [
+                    new ElevatedRepairStep
+                    {
+                        FixId = target == TargetNetwork.CncOnline ? "enable_dsound" : "disable_dsound",
+                        TargetPath = Path.Combine(install.RootPath, "Data")
+                    }
+                ]
+            };
+            if (RepairExecutor.RunElevatedPlan(Environment.ProcessPath!, plan))
+            {
+                prep = switchSvc.Prepare(install, target, opts, settings, backups);
+            }
+        }
+
+        settingsSvc.Save(settings);
+
+        if (!prep.Success)
+        {
+            MessageBox.Show(prep.Summary, "Red Alert Doctor — Quick Launch", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return 3;
+        }
+
+        var launch = switchSvc.Launch(install, target, settings);
+        if (!launch.Success)
+        {
+            MessageBox.Show(launch.Message, "Red Alert Doctor — Quick Launch", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return 4;
+        }
+
+        return 0;
     }
 
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)

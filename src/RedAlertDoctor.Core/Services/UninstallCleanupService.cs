@@ -28,19 +28,22 @@ public sealed class UninstallCleanupService
     private readonly MirrorService _mirrorSvc;
     private readonly Func<DoctorSettings, List<GameInstallation>> _installDiscoverer;
     private readonly Func<string?, BattleNetClientInfo?> _battleNetFinder;
+    private readonly ShortcutService? _shortcutSvc;
 
     public UninstallCleanupService(
         BackupService? backups = null,
         DoctorSettingsService? settingsSvc = null,
         MirrorService? mirrorSvc = null,
         Func<DoctorSettings, List<GameInstallation>>? installDiscoverer = null,
-        Func<string?, BattleNetClientInfo?>? battleNetFinder = null)
+        Func<string?, BattleNetClientInfo?>? battleNetFinder = null,
+        ShortcutService? shortcutSvc = null)
     {
         _backups = backups ?? new BackupService();
         _settingsSvc = settingsSvc ?? new DoctorSettingsService();
         _mirrorSvc = mirrorSvc ?? new MirrorService();
         _installDiscoverer = installDiscoverer ?? _discovery.DiscoverAll;
         _battleNetFinder = battleNetFinder ?? _discovery.FindBattleNetClient;
+        _shortcutSvc = shortcutSvc;
     }
 
     public UninstallInventory Inspect()
@@ -115,6 +118,15 @@ public sealed class UninstallCleanupService
 
         if (selection.DeleteDoctorAppData)
         {
+            try
+            {
+                var shortcuts = _shortcutSvc ?? new ShortcutService();
+                int removedShortcuts = shortcuts.RemoveQuickLaunchShortcuts();
+                if (removedShortcuts > 0)
+                    actions.Add($"Removed {removedShortcuts} Red Alert Doctor quick-launch Desktop shortcut(s).");
+            }
+            catch (Exception ex) { warnings.Add($"Could not remove quick-launch shortcuts: {ex.Message}"); }
+
             try
             {
                 if (Directory.Exists(_settingsSvc.AppDataRoot))

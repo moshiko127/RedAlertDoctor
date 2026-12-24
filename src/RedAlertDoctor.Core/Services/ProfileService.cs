@@ -94,6 +94,7 @@ public sealed class ProfileService
             dirData.Profiles.Add(profileName);
 
         var updated = new DirectoryIniData(dirData.Profiles, profileName);
+        NetworkMaintenanceService.ClearReadOnlyIfSet(DirectoryIniPath);
         File.WriteAllText(DirectoryIniPath, DirectoryIniCodec.Serialize(updated));
         backups.Commit(tx);
     }
@@ -208,6 +209,7 @@ public sealed class ProfileService
             dirData.Profiles.Add(safeNewName);
 
         var updated = new DirectoryIniData(dirData.Profiles, safeNewName);
+        NetworkMaintenanceService.ClearReadOnlyIfSet(DirectoryIniPath);
         File.WriteAllText(DirectoryIniPath, DirectoryIniCodec.Serialize(updated));
         backups.Commit(tx);
     }
@@ -231,6 +233,7 @@ public sealed class ProfileService
             backups.BackupFile(tx, dstOptPath);
             var existingTarget = File.Exists(dstOptPath) ? File.ReadAllText(dstOptPath) : "";
             var merged = OptionsIniSanitizer.MergeGraphicsAndControls(File.ReadAllText(srcOptPath), existingTarget);
+            NetworkMaintenanceService.ClearReadOnlyIfSet(dstOptPath);
             File.WriteAllText(dstOptPath, merged);
         }
 
@@ -239,6 +242,7 @@ public sealed class ProfileService
         if (File.Exists(srcHkPath))
         {
             backups.BackupFile(tx, dstHkPath);
+            NetworkMaintenanceService.ClearReadOnlyIfSet(dstHkPath);
             File.Copy(srcHkPath, dstHkPath, overwrite: true);
         }
 

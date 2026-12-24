@@ -12,6 +12,8 @@ public sealed class DiagnosticsEngine
     private readonly InstallationDiscoveryService _discovery = new();
     private readonly IProcessController _processController;
     private readonly Func<string?, BattleNetClientInfo?> _battleNetFinder;
+    private readonly IFirewallInspector _firewallInspector;
+    private readonly string? _hostsPath;
 
     public static readonly Dictionary<string, (string HklmLang, string HkcuLang)> LanguageRegistryMap = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -34,12 +36,16 @@ public sealed class DiagnosticsEngine
         string? profilesRoot = null,
         string? vaultRoot = null,
         IProcessController? processController = null,
-        Func<string?, BattleNetClientInfo?>? battleNetFinder = null)
+        Func<string?, BattleNetClientInfo?>? battleNetFinder = null,
+        IFirewallInspector? firewallInspector = null,
+        string? hostsPath = null)
     {
         _profileSvc = new ProfileService(profilesRoot);
         _gpVault = new GpInfoVaultService(vaultRoot);
         _processController = processController ?? new WindowsProcessController();
         _battleNetFinder = battleNetFinder ?? _discovery.FindBattleNetClient;
+        _firewallInspector = firewallInspector ?? new WindowsFirewallInspector();
+        _hostsPath = hostsPath;
     }
 
     public DiagnosticReport RunCheckup(GameInstallation install, TargetNetwork target, DoctorSettings settings)
@@ -71,6 +77,9 @@ public sealed class DiagnosticsEngine
         CheckD10GpInfoAndSteamCloud(report, dataDir, install.Kind, target);
         CheckD11BattleNetClient(report, install, target, settings);
         CheckD12RunningProcessConflicts(report, target, settings);
+        CheckD13LegacyHostsFile(report, target);
+        CheckD14WindowsFirewall(report, dataDir, target, useMirror);
+        CheckD15ReadOnlyProfileFiles(report);
 
         return report;
     }
@@ -659,6 +668,24 @@ public sealed class DiagnosticsEngine
                 IsSafeForFixAll = true, TargetPath = bn.SettingsJsonPath
             });
         }
+
+        if (!string.IsNullOrWhiteSpace(bn.ShutdownWhenCloseWindow) &&
+            !bn.ShutdownWhenCloseWindow.Equals("shutdown", StringComparison.OrdinalIgnoreCase))
+        {
+            bool minimizes = bn.ShutdownWhenCloseWindow.Equals("minimize", StringComparison.OrdinalIgnoreCase);
+            report.Issues.Add(new DiagnosticIssue
+            {
+                Id = "D11_TRAY", Category = "Network & Hooks",
+                Title = minimizes
+                    ? "RA3 Battle.net Minimizes to Tray on Close (Background Auto-Inject Trap)"
+                    : "RA3 Battle.net Close Action Set to Prompt ('alwaysask')",
+                Severity = minimizes ? DiagnosticSeverity.Warning : DiagnosticSeverity.Info,
+                Finding = $"Settings.json has ShutdownWhenCloseWindow = '{bn.ShutdownWhenCloseWindow}'.",
+                Explanation = "If RA3 Battle.net stays minimized in the system tray when you press X, its background InjectorService continues auto-injecting NativeDll.dll into C&C:Online launches. Setting this to 'shutdown' ensures clicking X exits cleanly.",
+                PrimaryFixId = "set_bn_close_shutdown", PrimaryFixLabel = "Set Close Button (X) to Exit Cleanly",
+                IsSafeForFixAll = minimizes, TargetPath = bn.SettingsJsonPath
+            });
+        }
     }
 
     private void CheckD12RunningProcessConflicts(DiagnosticReport report, TargetNetwork target, DoctorSettings settings)
@@ -720,6 +747,87 @@ public sealed class DiagnosticsEngine
                     IsSafeForFixAll = true
                 });
             }
+        }
+    }
+
+    private void CheckD13LegacyHostsFile(DiagnosticReport report, TargetNetwork target)
+    {
+        if (target == TargetNetwork.OfflineGeneral) return;
+        var path = _hostsPath ?? NetworkMaintenanceService.DefaultHostsPath;
+        var matches = NetworkMaintenanceService.FindLegacyGameSpyHostsEntries(path);
+        if (matches.Count > 0)
+        {
+            var domains = string.Join(", ", matches.Select(m => m.MatchedDomain).Distinct(StringComparer.OrdinalIgnoreCase).Take(4));
+            report.Issues.Add(new DiagnosticIssue
+            {
+                Id = "D13_HOSTS", Category = "Network & Hooks", Title = "Legacy GameSpy / EA Entries Found in Windows hosts File",
+                Severity = DiagnosticSeverity.Warning,
+                Finding = $"Found {matches.Count} active hosts redirect(s): {domains}.",
+                Explanation = "Old Revora / manual GameSpy redirects in Windows' hosts file override DNS for both C&C:Online and RA3 Battle.net and frequently cause login timeouts.",
+                PrimaryFixId = "clean_legacy_hosts", PrimaryFixLabel = "Comment Out Legacy Hosts Entries",
+                RequiresElevation = true, IsSafeForFixAll = true, TargetPath = path
+            });
+        }
+        else
+        {
+            report.Issues.Add(new DiagnosticIssue
+            {
+                Id = "D13_HOSTS", Category = "Network & Hooks", Title = "Windows hosts File Clean",
+                Severity = DiagnosticSeverity.Healthy,
+                Finding = "No legacy GameSpy / EA / Revora redirect entries found in hosts.",
+                Explanation = "DNS resolution for C&C:Online and RA3 Battle.net is unobstructed."
+            });
+        }
+    }
+
+    private void CheckD14WindowsFirewall(DiagnosticReport report, string dataDir, TargetNetwork target, bool useMirror)
+    {
+        if (target == TargetNetwork.OfflineGeneral) return;
+        var exe112 = Path.Combine(dataDir, "ra3_1.12.game");
+        if (!File.Exists(exe112)) return;
+
+        bool allowed = _firewallInspector.HasAllowRuleForExecutable(exe112);
+        if (!allowed)
+        {
+            report.Issues.Add(new DiagnosticIssue
+            {
+                Id = "D14_FIREWALL", Category = "Network & Hooks",
+                Title = useMirror ? "Windows Firewall Rule Missing for Mirror ra3_1.12.game" : "No Explicit Windows Firewall Allow Rule for ra3_1.12.game",
+                Severity = useMirror ? DiagnosticSeverity.Warning : DiagnosticSeverity.Info,
+                Finding = $"No active Windows Firewall Allow rule matched '{exe112}'.",
+                Explanation = "Because multiplayer uses P2P/NAT negotiation (and a Mirror creates a new executable path), adding an explicit Allow rule prevents silent room-join timeouts and NAT failures.",
+                PrimaryFixId = "add_firewall_allow", PrimaryFixLabel = "Add Firewall Allow Rule",
+                RequiresElevation = true, IsSafeForFixAll = false, TargetPath = exe112
+            });
+        }
+        else
+        {
+            report.Issues.Add(new DiagnosticIssue
+            {
+                Id = "D14_FIREWALL", Category = "Network & Hooks", Title = "Windows Firewall Rule for ra3_1.12.game",
+                Severity = DiagnosticSeverity.Healthy,
+                Finding = "Active Windows Firewall Allow rule found for this ra3_1.12.game path.",
+                Explanation = "Windows Firewall will not silently block multiplayer P2P/NAT traffic."
+            });
+        }
+    }
+
+    private void CheckD15ReadOnlyProfileFiles(DiagnosticReport report)
+    {
+        var current = _profileSvc.GetCurrentProfileName();
+        var readOnlyFiles = NetworkMaintenanceService.FindReadOnlyProfileFiles(_profileSvc.ProfilesRoot, current);
+        if (readOnlyFiles.Count > 0)
+        {
+            var names = string.Join(", ", readOnlyFiles.Select(Path.GetFileName));
+            report.Issues.Add(new DiagnosticIssue
+            {
+                Id = "D15_READONLY", Category = "Profiles & Cloud", Title = "Read-Only Attribute Stuck on RA3 Profile Files",
+                Severity = DiagnosticSeverity.Warning,
+                Finding = $"Read-Only files detected: {names}.",
+                Explanation = "When directory.ini, Options.ini, or ProfileData.ini is marked Read-Only, Red Alert 3 silently discards graphics changes, profile switches, and campaign saves.",
+                PrimaryFixId = "clear_profile_readonly", PrimaryFixLabel = "Clear Read-Only Flag",
+                IsSafeForFixAll = true, TargetPath = _profileSvc.ProfilesRoot, ExtraArg = current
+            });
         }
     }
 

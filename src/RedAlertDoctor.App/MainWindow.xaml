@@ -185,8 +185,11 @@
 
                                     <CheckBox x:Name="ChkSyncGraphics" IsChecked="True" Margin="0,0,0,6"
                                               Content="Inherit / sync graphics, resolution, audio &amp; hotkeys from last active profile (never copies login passwords)" />
-                                    <CheckBox x:Name="ChkInheritCampaign" IsChecked="True"
+                                    <CheckBox x:Name="ChkInheritCampaign" IsChecked="True" Margin="0,0,0,6"
                                               Content="Inherit unlocked campaign missions (ProfileData.ini) when creating a new network profile" />
+                                    <CheckBox x:Name="ChkSmartMirror" IsChecked="True" Visibility="Collapsed"
+                                              Foreground="{StaticResource GoldBrightBrush}" FontWeight="SemiBold"
+                                              Content="Auto-create isolated ~10 MB Battle.net Mirror before launching (Recommended on NTFS)" />
                                 </StackPanel>
                             </Border>
 
@@ -226,6 +229,30 @@
                                     </StackPanel>
                                 </Grid>
                             </Border>
+
+                            <!-- Smart Desktop Quick-Launch Shortcuts Card -->
+                            <Border Style="{StaticResource ClipboardCard}" Margin="0,12,0,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Margin="0,0,14,0">
+                                        <TextBlock Text="FOOLPROOF DESKTOP SHORTCUTS (1-CLICK LAUNCH PER NETWORK)" FontWeight="Bold"
+                                                   FontSize="12.5" Foreground="{StaticResource GoldBrightBrush}" />
+                                        <TextBlock x:Name="TxtShortcutsDesc" TextWrapping="Wrap" Foreground="{StaticResource MutedTextBrush}"
+                                                   FontSize="12" Margin="0,4,0,0"
+                                                   Text="Creates 'Play RA3 - C&amp;C Online' and 'Play RA3 - Battle.net' Desktop shortcuts that switch profiles, close background Battle.net auto-injectors, and launch cleanly in under 1 second — without even opening Doctor." />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <Button x:Name="BtnCreateShortcuts" Content="Create Quick-Launch Shortcuts"
+                                                Style="{StaticResource SecondaryButton}" Click="OnCreateShortcutsClick" />
+                                        <Button x:Name="BtnRemoveShortcuts" Content="Remove Shortcuts"
+                                                Style="{StaticResource SecondaryButton}" Visibility="Collapsed"
+                                                Margin="0,6,0,0" Click="OnRemoveShortcutsClick" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
@@ -246,19 +273,23 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <StackPanel>
+                                <StackPanel Margin="0,0,14,0">
                                     <TextBlock Text="WHICH NETWORK ARE YOU DIAGNOSING &amp; REPAIRING FOR?" FontWeight="Bold"
                                                FontSize="13.5" Foreground="{StaticResource GoldBrightBrush}" />
-                                    <TextBlock Text="Doctor tailors every check and fix (dsound.dll, 1.12 vs 1.13, 1.12.8, LAA, gp.info, Battle.net client) to your chosen target network."
-                                               Foreground="{StaticResource MutedTextBrush}" FontSize="11.5" Margin="0,3,0,8" />
-                                    <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Doctor tailors every check and fix (dsound.dll, 1.12 vs 1.13, 1.12.8, LAA, gp.info, hosts, Firewall, Battle.net client) to your chosen network."
+                                               Foreground="{StaticResource MutedTextBrush}" FontSize="11.5" TextWrapping="Wrap" Margin="0,3,0,8" />
+                                    <WrapPanel>
                                         <Button x:Name="BtnDiagCco" Content="C&amp;C:Online" Style="{StaticResource CrimsonButton}"
-                                                Padding="14,6" Margin="0,0,8,0" Click="OnDiagTargetCco" />
+                                                Padding="14,6" Margin="0,0,8,6" Click="OnDiagTargetCco" />
                                         <Button x:Name="BtnDiagBn" Content="RA3 Battle.net" Style="{StaticResource SecondaryButton}"
-                                                Padding="14,6" Margin="0,0,8,0" Click="OnDiagTargetBn" />
+                                                Padding="14,6" Margin="0,0,8,6" Click="OnDiagTargetBn" />
                                         <Button x:Name="BtnDiagOffline" Content="Offline / General" Style="{StaticResource SecondaryButton}"
-                                                Padding="14,6" Click="OnDiagTargetOffline" />
-                                    </StackPanel>
+                                                Padding="14,6" Margin="0,0,12,6" Click="OnDiagTargetOffline" />
+                                        <Button Content="Refresh DNS &amp; Cache" Style="{StaticResource SecondaryButton}"
+                                                Padding="11,6" FontSize="11.5" Margin="0,0,8,6" Click="OnRefreshDnsAndCacheClick" />
+                                        <Button Content="Copy Support Report" Style="{StaticResource SecondaryButton}"
+                                                Padding="11,6" FontSize="11.5" Margin="0,0,0,6" Click="OnCopySupportReportClick" />
+                                    </WrapPanel>
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                     <Button Content="Run Full Checkup" Style="{StaticResource GoldButton}" Margin="0,0,0,6" Click="OnRunCheckupClick" />
@@ -393,13 +424,17 @@
 
                                 <WrapPanel Grid.Row="1" Margin="0,8,0,0">
                                     <Button Content="Set as Active Profile" Style="{StaticResource CrimsonButton}"
-                                            Padding="12,7" Margin="0,0,8,0" Click="OnSetActiveProfileClick" />
-                                    <Button Content="Clone Clean Profile (Graphics + Hotkeys)" Style="{StaticResource SecondaryButton}"
-                                            Padding="12,7" Margin="0,0,8,0" Click="OnCloneProfileClick" />
-                                    <Button Content="Sync Selected Graphics -> Active Profile" Style="{StaticResource SecondaryButton}"
-                                            Padding="12,7" Margin="0,0,8,0" Click="OnSyncGraphicsToActiveClick" />
+                                            Padding="11,6" Margin="0,0,8,6" Click="OnSetActiveProfileClick" />
+                                    <Button Content="Assign to C&amp;C:Online" Style="{StaticResource GoldButton}"
+                                            Padding="11,6" Margin="0,0,8,6" Click="OnAssignProfileCcoClick" />
+                                    <Button Content="Assign to Battle.net" Style="{StaticResource GoldButton}"
+                                            Padding="11,6" Margin="0,0,8,6" Click="OnAssignProfileBnClick" />
+                                    <Button Content="Clone Clean Profile" Style="{StaticResource SecondaryButton}"
+                                            Padding="11,6" Margin="0,0,8,6" Click="OnCloneProfileClick" />
+                                    <Button Content="Sync Graphics -&gt; Active" Style="{StaticResource SecondaryButton}"
+                                            Padding="11,6" Margin="0,0,8,6" Click="OnSyncGraphicsToActiveClick" />
                                     <Button Content="Open Profiles Folder" Style="{StaticResource SecondaryButton}"
-                                            Padding="12,7" Click="OnOpenProfilesFolderClick" />
+                                            Padding="11,6" Margin="0,0,0,6" Click="OnOpenProfilesFolderClick" />
                                 </WrapPanel>
                             </Grid>
                         </Border>
@@ -436,7 +471,7 @@
             <Border Grid.Row="1" Background="#0D1016" BorderBrush="{StaticResource BorderInkBrush}" BorderThickness="0,1,0,0" Padding="14,7">
                 <DockPanel>
                     <TextBlock x:Name="TxtStatusBar" Text="Red Alert Doctor ready." Foreground="{StaticResource MutedTextBrush}" FontSize="11.5" />
-                    <TextBlock Text="v1.0.2 · Reversible Backups Enabled" Foreground="#647088" FontSize="11" HorizontalAlignment="Right" />
+                    <TextBlock Text="v1.1.0 · Reversible Backups Enabled" Foreground="#647088" FontSize="11" HorizontalAlignment="Right" />
                 </DockPanel>
             </Border>
         </Grid>

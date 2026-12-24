@@ -73,6 +73,7 @@ public partial class MainWindow : Window
     private readonly DiagnosticsEngine _diagnostics = new();
     private readonly RepairExecutor _repairExec = new();
     private readonly SwitchAndPlayService _switchSvc = new();
+    private readonly ShortcutService _shortcutSvc = new();
 
     private DoctorSettings _settings = new();
     private List<GameInstallation> _installs = [];
@@ -146,9 +147,11 @@ public partial class MainWindow : Window
         _diagTarget = _settings.LastTargetNetwork;
         ChkSyncGraphics.IsChecked = _settings.SyncGraphicsOnSwitch;
         ChkInheritCampaign.IsChecked = _settings.InheritCampaignOnCreate;
+        ChkSmartMirror.IsChecked = _settings.AutoCreateMirrorOnBattleNetSwitch;
 
         RefreshInstallations();
         UpdateSwitchNetworkCards();
+        UpdateShortcutsCard();
         UpdateDiagTargetButtons();
         RefreshProfiles();
         RunCheckup();
@@ -184,6 +187,7 @@ public partial class MainWindow : Window
         InstallPathLabel.ToolTip = _selectedInstall.RootPath;
 
         UpdateMirrorCard();
+        UpdateSmartMirrorVisibility();
         RunCheckup();
     }
 
@@ -282,6 +286,36 @@ public partial class MainWindow : Window
             TxtTargetProfileName.IsEnabled = false;
             TxtProfileHint.Text = "Keeps your current active profile for campaign / skirmish.";
         }
+
+        UpdateSmartMirrorVisibility();
+    }
+
+    private void UpdateSmartMirrorVisibility()
+    {
+        if (_selectedInstall is null || _switchTarget != TargetNetwork.Ra3BattleNet)
+        {
+            ChkSmartMirror.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        var mirrorStatus = _mirrorSvc.GetMirrorStatus(_selectedInstall);
+        bool hasDsound = File.Exists(Path.Combine(_selectedInstall.RootPath, "Data", "dsound.dll")) ||
+                         File.Exists(Path.Combine(_selectedInstall.RootPath, "Data", "dsound.dll.disabled"));
+        bool canMirror = !mirrorStatus.IsActive && hasDsound && InstallationDiscoveryService.IsNtfsDrive(_selectedInstall.RootPath);
+        ChkSmartMirror.Visibility = canMirror ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void UpdateShortcutsCard()
+    {
+        var st = _shortcutSvc.GetStatus();
+        bool any = st.HasCncOnlineShortcut || st.HasBattleNetShortcut;
+        BtnCreateShortcuts.Content = (st.HasCncOnlineShortcut && st.HasBattleNetShortcut)
+            ? "Recreate Quick-Launch Shortcuts"
+            : "Create Quick-Launch Shortcuts";
+        BtnRemoveShortcuts.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
+        TxtShortcutsDesc.Text = (st.HasCncOnlineShortcut && st.HasBattleNetShortcut)
+            ? "Active on Desktop: 'Play RA3 - C&C Online' and 'Play RA3 - Battle.net'. Double-click either shortcut for 1-click zero-conflict switching & launch!"
+            : "Creates 'Play RA3 - C&C Online' and 'Play RA3 - Battle.net' Desktop shortcuts that switch profiles, close background Battle.net auto-injectors, and launch cleanly in under 1 second — without even opening Doctor.";
     }
 
     private void OnSelectCcoCard(object sender, MouseButtonEventArgs e)
@@ -324,6 +358,30 @@ public partial class MainWindow : Window
 
         _settings.SyncGraphicsOnSwitch = ChkSyncGraphics.IsChecked == true;
         _settings.InheritCampaignOnCreate = ChkInheritCampaign.IsChecked == true;
+        _settings.AutoCreateMirrorOnBattleNetSwitch = ChkSmartMirror.IsChecked == true;
+
+        // Smart Default Mirror: when switching to Battle.net with both networks present on NTFS,
+        // automatically create the ~10 MB isolated mirror if checked (falling back gracefully if declined/denied).
+        if (_switchTarget == TargetNetwork.Ra3BattleNet &&
+            ChkSmartMirror.Visibility == Visibility.Visible &&
+            ChkSmartMirror.IsChecked == true)
+        {
+            try
+            {
+                var bn = _discovery.FindBattleNetClient(_settings.CustomBattleNetExePath);
+                _mirrorSvc.CreateMirror(_selectedInstall, bn?.SettingsJsonPath, includeDxvk: false, _backups);
+                UpdateMirrorCard();
+            }
+            catch (UnauthorizedAccessException)
+            {
+                // Fall back gracefully to in-place switching if Program Files requires UAC
+                SetStatus("Skipped auto-mirror (requires Administrator rights); using safe in-place switching instead.");
+            }
+            catch
+            {
+                // Fall back gracefully to in-place switching
+            }
+        }
 
         var opts = new SwitchOptions
         {
@@ -431,6 +489,7 @@ public partial class MainWindow : Window
             var bn = _discovery.FindBattleNetClient(_settings.CustomBattleNetExePath);
             _mirrorSvc.RevertMirror(_selectedInstall, bn?.SettingsJsonPath, _backups);
             UpdateMirrorCard();
+            UpdateSmartMirrorVisibility();
             RunCheckup();
             SetStatus("Zero-Conflict Mirror removed cleanly.");
         }
@@ -438,6 +497,63 @@ public partial class MainWindow : Window
         {
             MessageBox.Show($"Could not remove mirror: {ex.Message}", "Red Alert Doctor", MessageBoxButton.OK, MessageBoxImage.Error);
         }
+    }
+
+    private void OnCreateShortcutsClick(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var exePath = Environment.ProcessPath;
+            if (string.IsNullOrWhiteSpace(exePath) || !File.Exists(exePath))
+                throw new FileNotFoundException("Could not determine RedAlertDoctor.exe location.");
+
+            var iconCandidate = Path.Combine(Path.GetDirectoryName(exePath)!, "red_alert_doctor.ico");
+            _shortcutSvc.CreateQuickLaunchShortcuts(exePath, File.Exists(iconCandidate) ? iconCandidate : exePath);
+            UpdateShortcutsCard();
+            SetStatus("Created 'Play RA3 - C&C Online' and 'Play RA3 - Battle.net' Desktop shortcuts.");
+            MessageBox.Show(
+                "Created two Foolproof Desktop shortcuts:\n\n• Play RA3 - C&C Online\n• Play RA3 - Battle.net\n\nDouble-click either icon anytime to switch networks & launch cleanly without opening Doctor!",
+                "Quick-Launch Shortcuts Created", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Could not create Desktop shortcuts:\n\n{ex.Message}", "Red Alert Doctor", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private void OnRemoveShortcutsClick(object sender, RoutedEventArgs e)
+    {
+        int removed = _shortcutSvc.RemoveQuickLaunchShortcuts();
+        UpdateShortcutsCard();
+        SetStatus(removed > 0 ? $"Removed {removed} Quick-Launch Desktop shortcut(s)." : "No Quick-Launch shortcuts found.");
+    }
+
+    private void OnRefreshDnsAndCacheClick(object sender, RoutedEventArgs e)
+    {
+        var active = _profileSvc.GetCurrentProfileName();
+        var profileFolder = !string.IsNullOrWhiteSpace(active)
+            ? Path.Combine(_profileSvc.ProfilesRoot, active)
+            : null;
+        var res = NetworkMaintenanceService.RefreshDnsAndCleanProfileCache(profileFolder, _backups);
+        SetStatus(res.Summary);
+        MessageBox.Show(res.Summary, "Network & Online Cache Refresh", MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+
+    private void OnCopySupportReportClick(object sender, RoutedEventArgs e)
+    {
+        if (_lastReport is null)
+        {
+            RunCheckup();
+            if (_lastReport is null) return;
+        }
+
+        var profiles = _profileSvc.LoadProfiles(_settings);
+        var active = _profileSvc.GetCurrentProfileName();
+        var reportText = SupportReportService.BuildRedactedReport(_lastReport, "1.1.0", profiles.Count, active);
+        Clipboard.SetText(reportText);
+        SetStatus("Copied redacted Diagnostic Support Report to clipboard (ready to paste in Discord).");
+        MessageBox.Show("Copied clean, redacted Diagnostic Support Report to your clipboard!\n\n(Your Windows username and login details are automatically stripped — safe to paste in Discord.)",
+            "Support Report Copied", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     private void UpdateDiagTargetButtons()
@@ -535,6 +651,7 @@ public partial class MainWindow : Window
         }
 
         UpdateMirrorCard();
+        UpdateSmartMirrorVisibility();
         RunCheckup();
         SetStatus(res.Message);
         if (!res.Success)
@@ -560,6 +677,7 @@ public partial class MainWindow : Window
         if (_selectedInstall is null) return;
         var res = _repairExec.ExecuteFixById(fixId, targetPath, extraArg, _selectedInstall, _diagTarget, _settings, _backups);
         UpdateMirrorCard();
+        UpdateSmartMirrorVisibility();
         RunCheckup();
         SetStatus(res.Message);
     }
@@ -620,6 +738,7 @@ public partial class MainWindow : Window
         }
 
         UpdateMirrorCard();
+        UpdateSmartMirrorVisibility();
         RunCheckup();
         SetStatus($"Applied {fixedCount} safe fix(es). All changes backed up.");
     }
@@ -652,6 +771,28 @@ public partial class MainWindow : Window
         RefreshProfiles();
         UpdateSwitchNetworkCards();
         SetStatus($"Set active RA3 profile to '{p.Name}'.");
+    }
+
+    private void OnAssignProfileCcoClick(object sender, RoutedEventArgs e)
+    {
+        var p = GetSelectedProfile();
+        if (p is null) return;
+        _settings.CncOnlineProfile = p.Name;
+        _settingsSvc.Save(_settings);
+        RefreshProfiles();
+        UpdateSwitchNetworkCards();
+        SetStatus($"Assigned '{p.Name}' as your dedicated C&C:Online profile.");
+    }
+
+    private void OnAssignProfileBnClick(object sender, RoutedEventArgs e)
+    {
+        var p = GetSelectedProfile();
+        if (p is null) return;
+        _settings.BattleNetProfile = p.Name;
+        _settingsSvc.Save(_settings);
+        RefreshProfiles();
+        UpdateSwitchNetworkCards();
+        SetStatus($"Assigned '{p.Name}' as your dedicated RA3 Battle.net profile.");
     }
 
     private void OnCloneProfileClick(object sender, RoutedEventArgs e)
@@ -744,6 +885,7 @@ public partial class MainWindow : Window
         RefreshInstallations();
         RefreshProfiles();
         UpdateMirrorCard();
+        UpdateSmartMirrorVisibility();
         RunCheckup();
         SetStatus("Refreshed installations, profiles, and diagnostics.");
     }

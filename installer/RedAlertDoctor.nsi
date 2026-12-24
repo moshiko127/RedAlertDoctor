@@ -1,7 +1,7 @@
 !include "MUI2.nsh"
 
 !define APP_NAME "Red Alert Doctor"
-!define APP_VERSION "1.0.2"
+!define APP_VERSION "1.1.0"
 !define APP_EXE "RedAlertDoctor.exe"
 !define PUBLISHER "Red Alert 3 Community Tools"
 !define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\RedAlertDoctor"
@@ -59,9 +59,15 @@ Section "Desktop Shortcut" SecDesktop
   CreateShortcut "$DESKTOP\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}" "" "$INSTDIR\red_alert_doctor.ico"
 SectionEnd
 
+Section "Quick-Launch Network Shortcuts (C&C:Online + Battle.net)" SecQuickLaunch
+  CreateShortcut "$DESKTOP\Play RA3 - C&C Online.lnk" "$INSTDIR\${APP_EXE}" "--quick-launch cco" "$INSTDIR\red_alert_doctor.ico"
+  CreateShortcut "$DESKTOP\Play RA3 - Battle.net.lnk" "$INSTDIR\${APP_EXE}" "--quick-launch bn" "$INSTDIR\red_alert_doctor.ico"
+SectionEnd
+
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
   !insertmacro MUI_DESCRIPTION_TEXT ${SecCore} "Installs Red Alert Doctor and registers the Selective Uninstaller in Windows Installed Apps."
   !insertmacro MUI_DESCRIPTION_TEXT ${SecDesktop} "Places a Red Alert Doctor shortcut (with the Dr. Natasha icon) on your Desktop."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecQuickLaunch} "Places 1-click 'Play RA3 - C&C Online' and 'Play RA3 - Battle.net' shortcuts on your Desktop that automatically switch profiles, close background auto-injectors, and launch cleanly."
 !insertmacro MUI_FUNCTION_DESCRIPTION_END
 
 Function un.onInit
@@ -74,6 +80,8 @@ FunctionEnd
 
 Section "Uninstall"
   Delete "$DESKTOP\${APP_NAME}.lnk"
+  Delete "$DESKTOP\Play RA3 - C&C Online.lnk"
+  Delete "$DESKTOP\Play RA3 - Battle.net.lnk"
   Delete "$SMPROGRAMS\${APP_NAME}\${APP_NAME}.lnk"
   Delete "$SMPROGRAMS\${APP_NAME}\Uninstall ${APP_NAME}.lnk"
   RMDir "$SMPROGRAMS\${APP_NAME}"

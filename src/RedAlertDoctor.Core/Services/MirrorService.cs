@@ -273,4 +273,12 @@ public sealed class MirrorService
         node["ConnectToCncOnline"] = enabled;
         File.WriteAllText(settingsJsonPath, node.ToJsonString(new JsonSerializerOptions { WriteIndented = false }));
     }
+
+    public static void SetBattleNetShutdownOnClose(string settingsJsonPath, string mode = "shutdown")
+    {
+        var node = JsonNode.Parse(File.ReadAllText(settingsJsonPath))?.AsObject()
+            ?? throw new InvalidDataException("Invalid RA3 Battle.net Settings.json.");
+        node["ShutdownWhenCloseWindow"] = mode;
+        File.WriteAllText(settingsJsonPath, node.ToJsonString(new JsonSerializerOptions { WriteIndented = false }));
+    }
 }

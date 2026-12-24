@@ -150,6 +150,7 @@ public sealed class InstallationDiscoveryService
 
             string? configuredGamePath = null;
             bool connectToCncOnline = false;
+            string? shutdownWhenClose = null;
             DateTimeOffset? settingsLastWriteUtc = null;
             if (File.Exists(settingsPath))
             {
@@ -161,6 +162,8 @@ public sealed class InstallationDiscoveryService
                         configuredGamePath = gp.GetString();
                     if (doc.RootElement.TryGetProperty("ConnectToCncOnline", out var cco) && cco.ValueKind == JsonValueKind.True)
                         connectToCncOnline = true;
+                    if (doc.RootElement.TryGetProperty("ShutdownWhenCloseWindow", out var scw) && scw.ValueKind == JsonValueKind.String)
+                        shutdownWhenClose = scw.GetString();
                 }
                 catch { }
             }
@@ -173,6 +176,7 @@ public sealed class InstallationDiscoveryService
                 NativeDllPath = File.Exists(nativeDll) ? nativeDll : null,
                 ConfiguredGamePath = configuredGamePath,
                 ConnectToCncOnline = connectToCncOnline,
+                ShutdownWhenCloseWindow = shutdownWhenClose,
                 SettingsLastWriteUtc = settingsLastWriteUtc
             };
         }
@@ -268,6 +272,20 @@ public sealed class InstallationDiscoveryService
         var folder = Path.GetFileName(path);
         var drive = Path.GetPathRoot(path)?.TrimEnd('\\') ?? "";
         return isSteam ? $"{folder} ({drive}\\Steam)" : $"{folder} ({drive})";
+    }
+
+    public static bool IsNtfsDrive(string path)
+    {
+        try
+        {
+            var root = Path.GetPathRoot(Path.GetFullPath(path));
+            if (string.IsNullOrEmpty(root)) return false;
+            return new DriveInfo(root).DriveFormat.Equals("NTFS", StringComparison.OrdinalIgnoreCase);
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     public static string NormalizeDir(string? path)
