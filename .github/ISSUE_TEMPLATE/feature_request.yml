@@ -1,0 +1,17 @@
+name: Feature Request / Suggestion
+description: Suggest a new check, improvement, translation fix, or idea for Red Alert Doctor
+title: "[Idea]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Describe your idea or suggestion
+      description: What problem would this solve or what feature would make Red Alert Doctor more helpful?
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Any examples, screenshots, or details about your RA3 setup / mods / network.

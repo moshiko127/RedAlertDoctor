@@ -54,7 +54,7 @@ Red Alert 3 players who move between **C&C:Online (`Tacitus`)** and **RA3 Battle
 ## 4. Visual Identity & UI Architecture
 
 ### Art Theme: Dr. Natasha / Soviet Medical Corps
-- **Hero Character Asset:** User-provided artwork at `C:\Users\darth\.gemini\antigravity\brain\e5ea2463-cd8b-49c4-a09b-28f5d402487e\.user_uploaded\media_1798094059640_40bb6a5c.png` (verified `925×1088`, 8-bit RGBA with existing transparent background — no background removal needed). Copied into `Assets/dr_natasha.png` as a WPF `Resource` and rendered over a subtle radial Soviet propaganda sunburst in the left sidebar.
+- **Hero Character Asset:** Dr. Natasha artwork stored at `src/RedAlertDoctor.App/Assets/dr_natasha.png` (`925×1088`, 8-bit RGBA transparent) as a WPF `Resource` and rendered over a subtle radial Soviet propaganda sunburst in the left sidebar.
 - **Application Icon:** Multi-resolution `Assets/red_alert_doctor.ico` (`16, 24, 32, 48, 64, 256 px`) cropped/composed from Dr. Natasha's portrait + crimson/gold medical cross shield emblem so it pops crisply on the Desktop and Taskbar.
 - **Color Palette (derived directly from the artwork):**
   - Chassis / Window Background: `#111319` (deep comic ink charcoal)

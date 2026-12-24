@@ -10,17 +10,17 @@
 - `tests/RedAlertDoctor.Tests` (`net8.0-windows` xUnit test suite) — automated TDD coverage for all codecs, diagnostic matrix rules, NTFS mirror creation/safe revert, backup/undo, and selective uninstall logic.
 - `installer/RedAlertDoctor.nsi` — NSIS 3 per-user installer + Add/Remove Programs registration + selective uninstaller integration.
 
-**Tech Stack:** .NET 8.0 (`C:\Users\darth\AppData\Local\Microsoft\dotnet\dotnet.exe`), WPF (`net8.0-windows`), `System.Text.Json`, Win32 P/Invoke (`CreateHardLinkW`, `DeviceIoControl` / `cmd /c mklink /J` for junctions), xUnit, NSIS 3.11 (`C:\My Code\BattleLab-Extended\.tools\nsis\makensis.exe`), Python/Pillow (build-time `.ico` generation from Dr. Natasha RGBA PNG).
+**Tech Stack:** .NET 8.0 (`dotnet`), WPF (`net8.0-windows`), `System.Text.Json`, Win32 P/Invoke (`CreateHardLinkW`, `DeviceIoControl` / `cmd /c mklink /J` for junctions), xUnit, NSIS 3 (`makensis.exe`), Python/Pillow (build-time `.ico` generation from Dr. Natasha RGBA PNG).
 
-**Spec:** `C:\My Code\RedAlertDoctor\docs\superpowers\specs\2026-12-24-red-alert-doctor-design.md`
+**Spec:** `docs/superpowers/specs/2026-12-24-red-alert-doctor-design.md`
 
 ## Global Constraints
-- Target platform: Windows 10/11 (`net8.0-windows`), built with `C:\Users\darth\AppData\Local\Microsoft\dotnet\dotnet.exe`.
+- Target platform: Windows 10/11 (`net8.0-windows`), built with .NET 8 SDK.
 - Never bundle/repackage `Tacitus` `dsound.dll`, `RA3BattleNet`, or bypass DRM / generate pirated CD-keys.
 - Edition-agnostic: never assume Steam; Steam-only checks (`Steam Cloud`, `Steam Overlay`, `paul.dll` warning) run ONLY when `InstallKind == Steam`.
 - Every mutating repair or switch writes a timestamped backup transaction under `%LOCALAPPDATA%\RedAlertDoctor\Backups\` with `manifest.json` before modifying files/registry.
 - Main GUI runs as `asInvoker` (no UAC on startup); UAC elevation happens ONLY via `RedAlertDoctor.exe --apply-plan <planJson>` for `HKLM` / `DirectPlay` / protected `Program Files` actions.
-- Source hero asset: `C:\Users\darth\.gemini\antigravity\brain\e5ea2463-cd8b-49c4-a09b-28f5d402487e\.user_uploaded\media_1798094059640_40bb6a5c.png` (925×1088 RGBA transparent).
+- Source hero asset: `src/RedAlertDoctor.App/Assets/dr_natasha.png` (925×1088 RGBA transparent).
 
 ## Review Focus
 1. **Deleting an NTFS Mirror MUST NEVER delete files in the source RA3 installation:** Removing directory junctions with `Directory.Delete(path, recursive: true)` or naive recursion can traverse into or fail on junctions; test asserts source files and subdirectories remain 100% intact after `RevertMirror`.

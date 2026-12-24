@@ -1,0 +1,42 @@
+name: Bug Report
+description: Report a crash, conflict, or unexpected behavior in Red Alert Doctor
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Tip: in Red Alert Doctor's **Doctor** tab, click **Copy Support Report** — it copies a clean, redacted summary (no personal username or passwords) that helps diagnose issues fast.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue clearly and what you expected to happen instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: network
+    attributes:
+      label: Target Network
+      options:
+        - C&C:Online (Tacitus)
+        - RA3 Battle.net
+        - Switching between both
+        - Offline / Campaign / Profiles
+        - Installer / Uninstaller
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open Red Alert Doctor
+        2. Click '...'
+        3. See error
+  - type: textarea
+    id: support_report
+    attributes:
+      label: Redacted Support Report (Optional but super helpful!)
+      description: Click "Copy Support Report" in the Doctor tab and paste it here.
+      render: text

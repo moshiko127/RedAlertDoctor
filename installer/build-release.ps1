@@ -1,11 +1,24 @@
+param(
+    [string]$CopyToDir = ''
+)
+
 $ErrorActionPreference = 'Stop'
 
 $RepoRoot = Split-Path -Parent $PSScriptRoot
-$Dotnet = 'C:\Users\darth\AppData\Local\Microsoft\dotnet\dotnet.exe'
+$Dotnet = Join-Path $env:LOCALAPPDATA 'Microsoft\dotnet\dotnet.exe'
 if (-not (Test-Path $Dotnet)) { $Dotnet = 'dotnet' }
 
-$MakeNsis = 'C:\My Code\BattleLab-Extended\.tools\nsis\makensis.exe'
-if (-not (Test-Path $MakeNsis)) { $MakeNsis = 'makensis.exe' }
+$MakeNsis = $env:NSIS_PATH
+if ([string]::IsNullOrWhiteSpace($MakeNsis) -or -not (Test-Path $MakeNsis)) {
+    $cmd = Get-Command makensis.exe -ErrorAction SilentlyContinue
+    if ($cmd) {
+        $MakeNsis = $cmd.Source
+    } elseif (Test-Path 'C:\Program Files (x86)\NSIS\makensis.exe') {
+        $MakeNsis = 'C:\Program Files (x86)\NSIS\makensis.exe'
+    } elseif (Test-Path 'C:\My Code\BattleLab-Extended\.tools\nsis\makensis.exe') {
+        $MakeNsis = 'C:\My Code\BattleLab-Extended\.tools\nsis\makensis.exe'
+    }
+}
 
 Set-Location $RepoRoot
 
@@ -22,31 +35,25 @@ if (Test-Path $PublishDir) { Remove-Item $PublishDir -Recurse -Force }
     -o $PublishDir
 if ($LASTEXITCODE -ne 0) { throw "Publish failed with exit code $LASTEXITCODE" }
 
-Write-Host '=== 3. Building compact LZMA NSIS 3 Installer (<2 MB, Discord-friendly!) ==='
 $DistDir = Join-Path $RepoRoot 'dist'
 New-Item -ItemType Directory -Force -Path $DistDir | Out-Null
-Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $DistDir 'RedAlertDoctor-Setup-v1.2.0.exe')
-& $MakeNsis /INPUTCHARSET UTF8 (Join-Path $PSScriptRoot 'RedAlertDoctor.nsi')
-if ($LASTEXITCODE -ne 0) { throw "NSIS build failed with exit code $LASTEXITCODE" }
-
 Copy-Item -Force (Join-Path $PublishDir 'RedAlertDoctor.exe') (Join-Path $DistDir 'RedAlertDoctor.exe')
 
-$AppsDir = 'C:\My Code\RA3-Decomp\Apps'
-if (Test-Path $AppsDir) {
-    Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $AppsDir 'RedAlertDoctor-Setup-v1.0.0.exe')
-    Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $AppsDir 'RedAlertDoctor-Setup-v1.0.1.exe')
-    Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $AppsDir 'RedAlertDoctor-Setup-v1.0.2.exe')
-    Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $AppsDir 'RedAlertDoctor-Setup-v1.1.0.exe')
-    Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $AppsDir 'RedAlertDoctor-Setup-v1.2.0.exe')
-    Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $AppsDir 'RedAlertDoctor-v1.2.0.exe')
-    Copy-Item -Force (Join-Path $DistDir 'RedAlertDoctor-Setup-v1.2.1.exe') (Join-Path $AppsDir 'RedAlertDoctor-Setup-v1.2.1.exe')
+if (-not [string]::IsNullOrWhiteSpace($MakeNsis) -and (Test-Path $MakeNsis)) {
+    Write-Host '=== 3. Building compact LZMA NSIS 3 Installer (<2 MB) ==='
+    & $MakeNsis /INPUTCHARSET UTF8 (Join-Path $PSScriptRoot 'RedAlertDoctor.nsi')
+    if ($LASTEXITCODE -ne 0) { throw "NSIS build failed with exit code $LASTEXITCODE" }
+} else {
+    Write-Host 'Skipping NSIS installer build (makensis.exe not found; set NSIS_PATH or install NSIS 3).'
+}
+
+if (-not [string]::IsNullOrWhiteSpace($CopyToDir) -and (Test-Path $CopyToDir)) {
+    $setupExe = Get-ChildItem $DistDir -Filter 'RedAlertDoctor-Setup-v*.exe' | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    if ($setupExe) { Copy-Item -Force $setupExe.FullName (Join-Path $CopyToDir $setupExe.Name) }
     try {
-        Copy-Item -Force (Join-Path $DistDir 'RedAlertDoctor.exe') (Join-Path $AppsDir 'RedAlertDoctor.exe')
-        Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $AppsDir 'RedAlertDoctor-v1.2.1.exe')
-        Write-Host "Copied release outputs to $AppsDir"
+        Copy-Item -Force (Join-Path $DistDir 'RedAlertDoctor.exe') (Join-Path $CopyToDir 'RedAlertDoctor.exe')
     } catch {
-        Copy-Item -Force (Join-Path $DistDir 'RedAlertDoctor.exe') (Join-Path $AppsDir 'RedAlertDoctor-v1.2.1.exe')
-        Write-Host "RedAlertDoctor.exe is currently open; copied new portable build to $AppsDir\RedAlertDoctor-v1.2.1.exe"
+        Write-Host "Could not overwrite running RedAlertDoctor.exe in $CopyToDir"
     }
 }
 
