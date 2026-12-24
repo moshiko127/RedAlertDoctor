@@ -1,0 +1,157 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- Window & Branding -->
+    <sys:String x:Key="AppTitle">Red Alert Doctor — Переключатель сетей и диагностика RA3</sys:String>
+    <sys:String x:Key="BrandTitle">RED ALERT DOCTOR</sys:String>
+    <sys:String x:Key="BrandSubtitle">Сеть и диагностика Red Alert 3</sys:String>
+    <sys:String x:Key="StatusReady">Red Alert Doctor готов к работе.</sys:String>
+    <sys:String x:Key="StatusFooterVersion">v1.2.0 · Обратимые резервные копии</sys:String>
+
+    <!-- Language & Theme Controls -->
+    <sys:String x:Key="ThemeSystem">Авто (Система)</sys:String>
+    <sys:String x:Key="ThemeDark">Тёмная</sys:String>
+    <sys:String x:Key="ThemeLight">Светлая</sys:String>
+    <sys:String x:Key="LangAutoSuffix">(Авто)</sys:String>
+    <sys:String x:Key="TooltipLanguage">Язык интерфейса (автоматически подстраивается под Windows для EN/HE/RU)</sys:String>
+    <sys:String x:Key="TooltipTheme">Цветовая тема (Авто следует светлой/тёмной теме Windows)</sys:String>
+
+    <!-- Sidebar -->
+    <sys:String x:Key="SidebarHealthReady">Готов к проверке</sys:String>
+    <sys:String x:Key="SidebarHealthReadySub">Выберите сеть для переключения или диагностики.</sys:String>
+    <sys:String x:Key="SidebarInstallHeader">УСТАНОВКА ИГРЫ</sys:String>
+    <sys:String x:Key="SidebarNoInstall">Папка RA3 не выбрана</sys:String>
+    <sys:String x:Key="SidebarNoInstallFound">Папка RA3 не найдена — нажмите Обзор...</sys:String>
+    <sys:String x:Key="BtnBrowse">Обзор...</sys:String>
+    <sys:String x:Key="BadgeMirrorActive">NTFS-зеркало без конфликтов активно</sys:String>
+    <sys:String x:Key="BtnUndoBackups">Откат / Бэкапы</sys:String>
+    <sys:String x:Key="BtnRefresh">Обновить</sys:String>
+
+    <!-- Tabs -->
+    <sys:String x:Key="TabSwitchPlay">Выбор сети</sys:String>
+    <sys:String x:Key="TabDoctor">Доктор (Диагностика)</sys:String>
+    <sys:String x:Key="TabProfilesCampaign">Профили и кампания</sys:String>
+
+    <!-- Tab 1: Switch & Play -->
+    <sys:String x:Key="SwitchHeadline">В КАКОЙ СЕТИ ВЫ ХОТИТЕ ИГРАТЬ?</sys:String>
+    <sys:String x:Key="SwitchSubheadline">Red Alert Doctor создаёт отдельный чистый профиль (с переносом графики и клавиш), изолирует сетевые файлы и запускает игру без конфликтов.</sys:String>
+
+    <sys:String x:Key="CardCcoTitle">C&amp;C:ONLINE</sys:String>
+    <sys:String x:Key="CardCcoTags">Tacitus · BattleLab · Патч 1.12.8</sys:String>
+    <sys:String x:Key="CardCcoDesc">Включает Data\dsound.dll, закрывает фоновый автоинжектор Battle.net, переключает gp.info и активирует профиль *CCO.</sys:String>
+
+    <sys:String x:Key="CardBnTitle">RA3 BATTLE.NET</sys:String>
+    <sys:String x:Key="CardBnTags">NativeDll · Corona · RA3E (1.12)</sys:String>
+    <sys:String x:Key="CardBnDesc">Приостанавливает Data\dsound.dll (или использует изолированное зеркало), переключает gp.info и активирует профиль *BN.</sys:String>
+
+    <sys:String x:Key="CardOfflineTitle">ОФЛАЙН / КАМПАНИЯ</sys:String>
+    <sys:String x:Key="CardOfflineTags">Кампания · Схватка · LAN</sys:String>
+    <sys:String x:Key="CardOfflineDesc">Оставляет текущий активный профиль и запускает Red Alert 3 напрямую, не изменяя сетевые модули.</sys:String>
+
+    <sys:String x:Key="ProfileCardHeader">ОТДЕЛЬНЫЙ СЕТЕВОЙ ПРОФИЛЬ И ПЕРЕНОС НАСТРОЕК</sys:String>
+    <sys:String x:Key="ProfileForNetworkLabel">Профиль для выбранной сети:</sys:String>
+    <sys:String x:Key="ChkSyncGraphicsText">Переносить графику, разрешение, звук и горячие клавиши из прошлого профиля (без паролей)</sys:String>
+    <sys:String x:Key="ChkInheritCampaignText">Переносить открытые миссии кампании (ProfileData.ini) при создании нового сетевого профиля</sys:String>
+    <sys:String x:Key="ChkSmartMirrorText">Автоматически создать изолированное зеркало Battle.net (~10 МБ) перед запуском (рекомендуется на NTFS)</sys:String>
+
+    <sys:String x:Key="BtnPrepareAndLaunchFmt">Подготовить и запустить {0}</sys:String>
+    <sys:String x:Key="BtnPrepareOnly">Только подготовить</sys:String>
+    <sys:String x:Key="BtnRunDoctorFirst">Сначала диагностика</sys:String>
+
+    <sys:String x:Key="MirrorCardHeader">РЕЖИМ БЕЗ КОНФЛИКТОВ — ИЗОЛИРОВАННОЕ ЗЕРКАЛО BATTLE.NET (~10 МБ)</sys:String>
+    <sys:String x:Key="MirrorDescInactive">Создаёт лёгкое NTFS-зеркало ('Red Alert 3 - BattleNet') с чистой 1.12 + 4GB LAA и без dsound.dll/Tacitus, затем закрывает и настраивает RA3 Battle.net на него. Вместе с защитой от фонового инжектора сети никогда не помешают друг другу!</sys:String>
+    <sys:String x:Key="MirrorDescActiveFmt">Активно по пути: {0}. RA3 Battle.net запускается из чистого зеркала (~10 МБ), а основная папка остаётся для C&amp;C:Online. При переходе на C&amp;C:Online Доктор автоматически закрывает Battle.net.</sys:String>
+    <sys:String x:Key="BtnEnableMirror">Включить NTFS-зеркало</sys:String>
+    <sys:String x:Key="BtnRevertMirror">Удалить зеркало</sys:String>
+
+    <sys:String x:Key="ShortcutsCardHeader">УМНЫЕ ЯРЛЫКИ НА РАБОЧЕМ СТОЛЕ (ЗАПУСК В 1 КЛИК)</sys:String>
+    <sys:String x:Key="ShortcutsDescInactive">Создаёт ярлыки 'Play RA3 - C&amp;C Online' и 'Play RA3 - Battle.net' на рабочем столе: они сами переключат профиль, закроют фоновый Battle.net и запустят игру за секунду.</sys:String>
+    <sys:String x:Key="ShortcutsDescActive">Активны на рабочем столе: 'Play RA3 - C&amp;C Online' и 'Play RA3 - Battle.net'. Запускайте нужную сеть двойным кликом без конфликтов!</sys:String>
+    <sys:String x:Key="BtnCreateShortcuts">Создать ярлыки запуска</sys:String>
+    <sys:String x:Key="BtnRecreateShortcuts">Пересоздать ярлыки</sys:String>
+    <sys:String x:Key="BtnRemoveShortcuts">Удалить ярлыки</sys:String>
+
+    <!-- Tab 2: Doctor -->
+    <sys:String x:Key="DiagHeadline">ДЛЯ КАКОЙ СЕТИ ПРОВЕСТИ ДИАГНОСТИКУ И ИСПРАВЛЕНИЕ?</sys:String>
+    <sys:String x:Key="DiagSubheadline">Доктор адаптирует проверки и исправления (dsound.dll, 1.12/1.13, 1.12.8, LAA, gp.info, hosts, брандмауэр, Battle.net) под выбранную сеть.</sys:String>
+    <sys:String x:Key="NetCco">C&amp;C:Online</sys:String>
+    <sys:String x:Key="NetBn">RA3 Battle.net</sys:String>
+    <sys:String x:Key="NetOffline">Офлайн / Общее</sys:String>
+    <sys:String x:Key="NetOfflineCampaign">Офлайн / Кампания</sys:String>
+    <sys:String x:Key="BtnRefreshDnsCache">Сброс DNS и кэша</sys:String>
+    <sys:String x:Key="BtnCopySupportReport">Отчёт для поддержки</sys:String>
+    <sys:String x:Key="BtnRunFullCheckup">Полная проверка</sys:String>
+    <sys:String x:Key="BtnFixAllSafe">Исправить безопасные</sys:String>
+    <sys:String x:Key="DiagDefaultSummary">Запустите проверку для анализа установки игры.</sys:String>
+    <sys:String x:Key="DiagSummaryFmt">{0}: {1} критич. · {2} предупр. · {3} в норме</sys:String>
+    <sys:String x:Key="DiagInspectingFmt">Проверка: {0}</sys:String>
+    <sys:String x:Key="DiagInspectingMirrorFmt">Проверка зеркала: {0}</sys:String>
+
+    <sys:String x:Key="HealthCriticalFmt">{0} критич. конфликт(ов)</sys:String>
+    <sys:String x:Key="HealthCriticalSubFmt">Для {0} — откройте вкладку Доктор для исправления.</sys:String>
+    <sys:String x:Key="HealthWarningFmt">Найдено {0} предупр.</sys:String>
+    <sys:String x:Key="HealthWarningSubFmt">Для {0} — доступны быстрые исправления в 1 клик.</sys:String>
+    <sys:String x:Key="HealthOkFmt">Всё в норме для {0}</sys:String>
+    <sys:String x:Key="HealthOkSub">Конфликтов не найдено. Можно играть!</sys:String>
+
+    <sys:String x:Key="SevCritical">КРИТИЧНО</sys:String>
+    <sys:String x:Key="SevWarning">ВНИМАНИЕ</sys:String>
+    <sys:String x:Key="SevHealthy">НОРМА</sys:String>
+    <sys:String x:Key="SevInfo">ИНФО</sys:String>
+
+    <!-- Tab 3: Profiles & Campaign -->
+    <sys:String x:Key="ProfilesHeadline">ИГРОВЫЕ ПРОФИЛИ И РАЗБЛОКИРОВКА КАМПАНИИ</sys:String>
+    <sys:String x:Key="ProfilesSubheadline">Управляйте профилями из directory.ini, переносите графику и клавиши или откройте все 27 миссий кампании с откатом в 1 клик.</sys:String>
+    <sys:String x:Key="BadgeActive">АКТИВЕН</sys:String>
+    <sys:String x:Key="LabelCampaign">Кампания: </sys:String>
+    <sys:String x:Key="LabelResolution">   ·   Разрешение: </sys:String>
+    <sys:String x:Key="BtnSetActiveProfile">Сделать активным</sys:String>
+    <sys:String x:Key="BtnAssignCco">Назначить C&amp;C:Online</sys:String>
+    <sys:String x:Key="BtnAssignBn">Назначить Battle.net</sys:String>
+    <sys:String x:Key="BtnCloneProfile">Клонировать чисто</sys:String>
+    <sys:String x:Key="BtnSyncGraphics">Перенести графику -&gt; Активный</sys:String>
+    <sys:String x:Key="BtnOpenProfilesFolder">Открыть папку профилей</sys:String>
+
+    <sys:String x:Key="CampaignCardHeader">РАЗБЛОКИРОВКА КАМПАНИИ (ПРОВЕРЕННЫЙ КОДЕК PPK)</sys:String>
+    <sys:String x:Key="CampaignDefaultNote">Открывает все 27 миссий (9 Альянс, 9 Империя, 9 СССР) прямо в ProfileData.ini выбранного профиля без потери сохранений и клавиш. Бэкап создаётся автоматически.</sys:String>
+    <sys:String x:Key="CampaignSelectedNoteFmt">Выбран профиль: '{0}' ({1}). Открывает все 27 миссий прямо в ProfileData.ini с автоматическим бэкапом и откатом.</sys:String>
+    <sys:String x:Key="ChkUnlockMoviesText">Также открыть все видеоролики кампании (FMV) в movies.ini</sys:String>
+    <sys:String x:Key="BtnUnlockAll27">Открыть все 27 миссий</sys:String>
+    <sys:String x:Key="BtnRestoreCampaign">Вернуть прежний прогресс</sys:String>
+
+    <!-- Profile hints -->
+    <sys:String x:Key="HintExistingCcoFmt">Активирует существующий профиль C&amp;C:Online '{0}'.</sys:String>
+    <sys:String x:Key="HintExistingBnFmt">Активирует существующий профиль Battle.net '{0}'.</sys:String>
+    <sys:String x:Key="HintCreateProfileFmt">Создаст новый профиль с переносом графики и клавиш из '{0}'.</sys:String>
+    <sys:String x:Key="HintOfflineProfile">Сохраняет текущий активный профиль для кампании и схватки.</sys:String>
+
+    <!-- Backups Window -->
+    <sys:String x:Key="BackupsTitle">Red Alert Doctor — История резервных копий и откат</sys:String>
+    <sys:String x:Key="BackupsHeader">ИСТОРИЯ РЕЗЕРВНЫХ КОПИЙ И ОТКАТ</sys:String>
+    <sys:String x:Key="BackupsSubheader">Перед любым изменением файлов или реестра Red Alert Doctor создаёт полную точку отката.</sys:String>
+    <sys:String x:Key="BtnUndoRestore">Откатить</sys:String>
+    <sys:String x:Key="BtnOpenBackupsFolder">Открыть папку бэкапов</sys:String>
+    <sys:String x:Key="BtnClose">Закрыть</sys:String>
+
+    <!-- Uninstall Wizard -->
+    <sys:String x:Key="UninstallTitle">Удаление Red Alert Doctor — Выборочная очистка</sys:String>
+    <sys:String x:Key="UninstallHeader">УДАЛЕНИЕ RED ALERT DOCTOR</sys:String>
+    <sys:String x:Key="UninstallSubheader">Выберите, какие изменения Red Alert Doctor нужно отменить перед удалением. Рекомендуемые пункты уже отмечены.</sys:String>
+    <sys:String x:Key="UninstallOptionsHeader">ПАРАМЕТРЫ ВЫБОРОЧНОЙ ОЧИСТКИ</sys:String>
+    <sys:String x:Key="BtnRevertEverything">Отменить всё (как до установки)</sys:String>
+    <sys:String x:Key="UninstallMirrorTitle">Удалить NTFS-зеркало и вернуть исходный путь игры в RA3 Battle.net</sys:String>
+    <sys:String x:Key="UninstallMirrorDesc">По умолчанию: Вкл. Безопасно удаляет только зеркало (~10 МБ), не затрагивая оригинальные файлы игры.</sys:String>
+    <sys:String x:Key="UninstallNetTitle">Восстановить Data\dsound.dll, winmm.dll и Data\gp.info до исходного состояния</sys:String>
+    <sys:String x:Key="UninstallNetDesc">По умолчанию: Вкл. Гарантирует, что в папке Data не останутся отключённые .disabled файлы.</sys:String>
+    <sys:String x:Key="UninstallProfilesTitle">Также отменить созданные сетевые профили (*CCO/*BN) и открытие 27 миссий</sys:String>
+    <sys:String x:Key="UninstallProfilesDesc">По умолчанию: Выкл. (Сохранить). Сохраняет ваши раздельные профили, клавиши и прогресс кампании.</sys:String>
+    <sys:String x:Key="UninstallStabilityTitle">Также отменить исправления стабильности (4GB/LAA, High-DPI, 1.12.8/1.14 SkuDef, реестр)</sys:String>
+    <sys:String x:Key="UninstallStabilityDesc">По умолчанию: Выкл. (Сохранить). Сохраняет безопасные исправления для Windows 10/11.</sys:String>
+    <sys:String x:Key="UninstallAppDataTitle">Удалить настройки, логи, ярлыки быстрого запуска и архив бэкапов Доктора</sys:String>
+    <sys:String x:Key="UninstallAppDataDesc">По умолчанию: Вкл. Удаляет %LOCALAPPDATA%\RedAlertDoctor и ярлыки запуска после отката.</sys:String>
+    <sys:String x:Key="BtnResetDefaults">Сбросить выбор</sys:String>
+    <sys:String x:Key="BtnCancelUninstall">Отмена</sys:String>
+    <sys:String x:Key="BtnContinueUninstall">Продолжить удаление</sys:String>
+
+</ResourceDictionary>

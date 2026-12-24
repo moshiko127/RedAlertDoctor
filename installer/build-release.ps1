@@ -36,9 +36,16 @@ if (Test-Path $AppsDir) {
     Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $AppsDir 'RedAlertDoctor-Setup-v1.0.0.exe')
     Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $AppsDir 'RedAlertDoctor-Setup-v1.0.1.exe')
     Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $AppsDir 'RedAlertDoctor-Setup-v1.0.2.exe')
-    Copy-Item -Force (Join-Path $DistDir 'RedAlertDoctor-Setup-v1.1.0.exe') (Join-Path $AppsDir 'RedAlertDoctor-Setup-v1.1.0.exe')
-    Copy-Item -Force (Join-Path $DistDir 'RedAlertDoctor.exe') (Join-Path $AppsDir 'RedAlertDoctor.exe')
-    Write-Host "Copied release outputs to $AppsDir"
+    Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $AppsDir 'RedAlertDoctor-Setup-v1.1.0.exe')
+    Copy-Item -Force (Join-Path $DistDir 'RedAlertDoctor-Setup-v1.2.0.exe') (Join-Path $AppsDir 'RedAlertDoctor-Setup-v1.2.0.exe')
+    try {
+        Copy-Item -Force (Join-Path $DistDir 'RedAlertDoctor.exe') (Join-Path $AppsDir 'RedAlertDoctor.exe')
+        Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $AppsDir 'RedAlertDoctor-v1.2.0.exe')
+        Write-Host "Copied release outputs to $AppsDir"
+    } catch {
+        Copy-Item -Force (Join-Path $DistDir 'RedAlertDoctor.exe') (Join-Path $AppsDir 'RedAlertDoctor-v1.2.0.exe')
+        Write-Host "RedAlertDoctor.exe is currently open; copied new portable build to $AppsDir\RedAlertDoctor-v1.2.0.exe"
+    }
 }
 
 Get-ChildItem $DistDir | Select-Object Name, @{N='SizeMB';E={[Math]::Round($_.Length/1MB,2)}} | Format-Table -AutoSize

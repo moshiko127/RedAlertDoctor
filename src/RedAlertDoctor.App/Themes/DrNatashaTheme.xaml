@@ -1,63 +1,146 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- Dr. Natasha / Soviet Medical Corps Art Theme Palette -->
-    <Color x:Key="BgInkColor">#111319</Color>
-    <Color x:Key="BgSurfaceColor">#1A1E27</Color>
-    <Color x:Key="BgCardColor">#222734</Color>
-    <Color x:Key="BgCardHoverColor">#2A3040</Color>
-    <Color x:Key="BorderInkColor">#32394A</Color>
-    <Color x:Key="CrimsonColor">#B81D24</Color>
-    <Color x:Key="CrimsonHoverColor">#D62830</Color>
-    <Color x:Key="CrimsonPressedColor">#8E141A</Color>
-    <Color x:Key="GoldColor">#D9A726</Color>
-    <Color x:Key="GoldBrightColor">#F2C94C</Color>
-    <Color x:Key="ClinicalWhiteColor">#F4F6F9</Color>
-    <Color x:Key="MutedTextColor">#A9B2C3</Color>
-    <Color x:Key="HealthyColor">#22C55E</Color>
-    <Color x:Key="WarningColor">#F59E0B</Color>
-    <Color x:Key="CriticalColor">#EF4444</Color>
-    <Color x:Key="InfoColor">#38BDF8</Color>
+    <!-- Crisp Vector Country Flag Icons (render sharply on all Windows versions, never monochrome emoji!) -->
+    <DrawingImage x:Key="FlagUS">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,21,14" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#B22234">
+                    <GeometryDrawing.Geometry>
+                        <GeometryGroup>
+                            <RectangleGeometry Rect="0,0,21,2" />
+                            <RectangleGeometry Rect="0,4,21,2" />
+                            <RectangleGeometry Rect="0,8,21,2" />
+                            <RectangleGeometry Rect="0,12,21,2" />
+                        </GeometryGroup>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#3C3B6E">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,9.5,8" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <GeometryGroup>
+                            <EllipseGeometry Center="2.2,2" RadiusX="0.6" RadiusY="0.6" />
+                            <EllipseGeometry Center="4.8,2" RadiusX="0.6" RadiusY="0.6" />
+                            <EllipseGeometry Center="7.4,2" RadiusX="0.6" RadiusY="0.6" />
+                            <EllipseGeometry Center="3.5,4" RadiusX="0.6" RadiusY="0.6" />
+                            <EllipseGeometry Center="6.1,4" RadiusX="0.6" RadiusY="0.6" />
+                            <EllipseGeometry Center="2.2,6" RadiusX="0.6" RadiusY="0.6" />
+                            <EllipseGeometry Center="4.8,6" RadiusX="0.6" RadiusY="0.6" />
+                            <EllipseGeometry Center="7.4,6" RadiusX="0.6" RadiusY="0.6" />
+                        </GeometryGroup>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#55000000" Thickness="0.5" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0.25,0.25,20.5,13.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
 
-    <SolidColorBrush x:Key="BgInkBrush" Color="{StaticResource BgInkColor}" />
-    <SolidColorBrush x:Key="BgSurfaceBrush" Color="{StaticResource BgSurfaceColor}" />
-    <SolidColorBrush x:Key="BgCardBrush" Color="{StaticResource BgCardColor}" />
-    <SolidColorBrush x:Key="BgCardHoverBrush" Color="{StaticResource BgCardHoverColor}" />
-    <SolidColorBrush x:Key="BorderInkBrush" Color="{StaticResource BorderInkColor}" />
-    <SolidColorBrush x:Key="CrimsonBrush" Color="{StaticResource CrimsonColor}" />
-    <SolidColorBrush x:Key="CrimsonHoverBrush" Color="{StaticResource CrimsonHoverColor}" />
-    <SolidColorBrush x:Key="CrimsonPressedBrush" Color="{StaticResource CrimsonPressedColor}" />
-    <SolidColorBrush x:Key="GoldBrush" Color="{StaticResource GoldColor}" />
-    <SolidColorBrush x:Key="GoldBrightBrush" Color="{StaticResource GoldBrightColor}" />
-    <SolidColorBrush x:Key="ClinicalWhiteBrush" Color="{StaticResource ClinicalWhiteColor}" />
-    <SolidColorBrush x:Key="MutedTextBrush" Color="{StaticResource MutedTextColor}" />
-    <SolidColorBrush x:Key="HealthyBrush" Color="{StaticResource HealthyColor}" />
-    <SolidColorBrush x:Key="WarningBrush" Color="{StaticResource WarningColor}" />
-    <SolidColorBrush x:Key="CriticalBrush" Color="{StaticResource CriticalColor}" />
-    <SolidColorBrush x:Key="InfoBrush" Color="{StaticResource InfoColor}" />
+    <DrawingImage x:Key="FlagIL">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,21,14" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#0038B8">
+                    <GeometryDrawing.Geometry>
+                        <GeometryGroup>
+                            <RectangleGeometry Rect="0,1.4,21,2" />
+                            <RectangleGeometry Rect="0,10.6,21,2" />
+                        </GeometryGroup>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#0038B8" Thickness="0.9" LineJoin="Miter" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <GeometryGroup>
+                            <PathGeometry Figures="M 10.5,4.2 L 13.0,8.6 L 8.0,8.6 Z" />
+                            <PathGeometry Figures="M 10.5,9.8 L 13.0,5.4 L 8.0,5.4 Z" />
+                        </GeometryGroup>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#55000000" Thickness="0.5" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0.25,0.25,20.5,13.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
 
-    <RadialGradientBrush x:Key="SovietSunburstBrush" Center="0.5,0.42" GradientOrigin="0.5,0.42" RadiusX="0.78" RadiusY="0.65">
-        <GradientStop Color="#66B81D24" Offset="0.0" />
-        <GradientStop Color="#387A1016" Offset="0.45" />
-        <GradientStop Color="#00111319" Offset="1.0" />
-    </RadialGradientBrush>
+    <DrawingImage x:Key="FlagRU">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,21,4.7" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#0039A6">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,4.7,21,4.6" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#D52B1E">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,9.3,21,4.7" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#55000000" Thickness="0.5" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0.25,0.25,20.5,13.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
 
     <Style TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{StaticResource ClinicalWhiteBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource ClinicalWhiteBrush}" />
         <Setter Property="FontFamily" Value="Segoe UI" />
     </Style>
 
     <Style TargetType="CheckBox">
-        <Setter Property="Foreground" Value="{StaticResource ClinicalWhiteBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource ClinicalWhiteBrush}" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Cursor" Value="Hand" />
     </Style>
 
     <Style x:Key="CrimsonButton" TargetType="Button">
-        <Setter Property="Background" Value="{StaticResource CrimsonBrush}" />
-        <Setter Property="Foreground" Value="{StaticResource ClinicalWhiteBrush}" />
-        <Setter Property="BorderBrush" Value="{StaticResource GoldBrush}" />
+        <Style.Resources>
+            <Style TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource OnCrimsonTextBrush}" />
+            </Style>
+        </Style.Resources>
+        <Setter Property="Background" Value="{DynamicResource CrimsonBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource OnCrimsonTextBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GoldBrush}" />
         <Setter Property="BorderThickness" Value="1.5" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="FontSize" Value="13.5" />
@@ -74,11 +157,11 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource CrimsonHoverBrush}" />
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource GoldBrightBrush}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource CrimsonHoverBrush}" />
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource GoldBrightBrush}" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource CrimsonPressedBrush}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource CrimsonPressedBrush}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Bd" Property="Opacity" Value="0.45" />
@@ -90,9 +173,14 @@
     </Style>
 
     <Style x:Key="GoldButton" TargetType="Button">
-        <Setter Property="Background" Value="#2E2614" />
-        <Setter Property="Foreground" Value="{StaticResource GoldBrightBrush}" />
-        <Setter Property="BorderBrush" Value="{StaticResource GoldBrush}" />
+        <Style.Resources>
+            <Style TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource GoldBrightBrush}" />
+            </Style>
+        </Style.Resources>
+        <Setter Property="Background" Value="{DynamicResource BgGoldButtonBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource GoldBrightBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GoldBrush}" />
         <Setter Property="BorderThickness" Value="1.5" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="FontSize" Value="13" />
@@ -109,10 +197,10 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="#42351A" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgGoldButtonHoverBrush}" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="#241D0F" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgGoldButtonPressedBrush}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Bd" Property="Opacity" Value="0.45" />
@@ -124,9 +212,9 @@
     </Style>
 
     <Style x:Key="SecondaryButton" TargetType="Button">
-        <Setter Property="Background" Value="{StaticResource BgCardBrush}" />
-        <Setter Property="Foreground" Value="{StaticResource ClinicalWhiteBrush}" />
-        <Setter Property="BorderBrush" Value="{StaticResource BorderInkBrush}" />
+        <Setter Property="Background" Value="{DynamicResource BgCardBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource ClinicalWhiteBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderInkBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="FontSize" Value="12.5" />
@@ -143,11 +231,11 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource BgCardHoverBrush}" />
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource GoldBrush}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgCardHoverBrush}" />
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource GoldBrush}" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource BgSurfaceBrush}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgSurfaceBrush}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Bd" Property="Opacity" Value="0.45" />
@@ -159,32 +247,32 @@
     </Style>
 
     <Style x:Key="DarkTextBox" TargetType="TextBox">
-        <Setter Property="Background" Value="#141820" />
-        <Setter Property="Foreground" Value="{StaticResource ClinicalWhiteBrush}" />
-        <Setter Property="CaretBrush" Value="{StaticResource GoldBrightBrush}" />
-        <Setter Property="BorderBrush" Value="{StaticResource BorderInkBrush}" />
+        <Setter Property="Background" Value="{DynamicResource BgInputBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource ClinicalWhiteBrush}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource GoldBrightBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderInkBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="8,6" />
         <Setter Property="FontSize" Value="13" />
     </Style>
 
     <Style x:Key="DarkComboBox" TargetType="ComboBox">
-        <Setter Property="Foreground" Value="{StaticResource ClinicalWhiteBrush}" />
-        <Setter Property="Background" Value="#1B202C" />
-        <Setter Property="BorderBrush" Value="{StaticResource BorderInkBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource ClinicalWhiteBrush}" />
+        <Setter Property="Background" Value="{DynamicResource BgComboBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderInkBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="FontSize" Value="12" />
         <Setter Property="Padding" Value="8,4" />
         <Setter Property="ItemContainerStyle">
             <Setter.Value>
                 <Style TargetType="ComboBoxItem">
-                    <Setter Property="Background" Value="#1B202C" />
-                    <Setter Property="Foreground" Value="{StaticResource ClinicalWhiteBrush}" />
+                    <Setter Property="Background" Value="{DynamicResource BgComboBrush}" />
+                    <Setter Property="Foreground" Value="{DynamicResource ClinicalWhiteBrush}" />
                     <Setter Property="Padding" Value="8,6" />
                     <Style.Triggers>
                         <Trigger Property="IsHighlighted" Value="True">
-                            <Setter Property="Background" Value="{StaticResource CrimsonBrush}" />
-                            <Setter Property="Foreground" Value="{StaticResource ClinicalWhiteBrush}" />
+                            <Setter Property="Background" Value="{DynamicResource CrimsonBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource OnCrimsonTextBrush}" />
                         </Trigger>
                     </Style.Triggers>
                 </Style>
@@ -199,14 +287,14 @@
                                       ClickMode="Press">
                             <ToggleButton.Template>
                                 <ControlTemplate TargetType="ToggleButton">
-                                    <Border Background="#1B202C" BorderBrush="{StaticResource BorderInkBrush}" BorderThickness="1" CornerRadius="5">
+                                    <Border Background="{DynamicResource BgComboBrush}" BorderBrush="{DynamicResource BorderInkBrush}" BorderThickness="1" CornerRadius="5">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="26" />
+                                                <ColumnDefinition Width="24" />
                                             </Grid.ColumnDefinitions>
                                             <Path Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                  Data="M 0 0 L 4 4 L 8 0 Z" Fill="{StaticResource GoldBrightBrush}" />
+                                                  Data="M 0 0 L 4 4 L 8 0 Z" Fill="{DynamicResource GoldBrightBrush}" />
                                         </Grid>
                                     </Border>
                                 </ControlTemplate>
@@ -215,10 +303,10 @@
                         <ContentPresenter x:Name="ContentSite" IsHitTestVisible="False"
                                           Content="{TemplateBinding SelectionBoxItem}"
                                           ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
-                                          Margin="8,3,28,3" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                                          Margin="8,3,26,3" VerticalAlignment="Center" HorizontalAlignment="Left" />
                         <Popup x:Name="Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}"
                                AllowsTransparency="True" Focusable="False" PopupAnimation="Slide">
-                            <Border Background="#1B202C" BorderBrush="{StaticResource GoldBrush}" BorderThickness="1"
+                            <Border Background="{DynamicResource BgComboBrush}" BorderBrush="{DynamicResource GoldBrush}" BorderThickness="1"
                                     CornerRadius="5" MinWidth="{TemplateBinding ActualWidth}" MaxHeight="260">
                                 <ScrollViewer>
                                     <StackPanel IsItemsHost="True" />
@@ -232,15 +320,15 @@
     </Style>
 
     <Style x:Key="ClipboardCard" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource BgCardBrush}" />
-        <Setter Property="BorderBrush" Value="{StaticResource BorderInkBrush}" />
+        <Setter Property="Background" Value="{DynamicResource BgCardBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderInkBrush}" />
         <Setter Property="BorderThickness" Value="1.2" />
         <Setter Property="CornerRadius" Value="8" />
         <Setter Property="Padding" Value="14" />
     </Style>
 
     <Style x:Key="DoctorTabItem" TargetType="TabItem">
-        <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
         <Setter Property="FontSize" Value="13.5" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Cursor" Value="Hand" />
@@ -248,17 +336,17 @@
             <Setter.Value>
                 <ControlTemplate TargetType="TabItem">
                     <Border x:Name="Bd" Background="Transparent" BorderBrush="Transparent"
-                            BorderThickness="0,0,0,3" Padding="16,10" Margin="0,0,6,0">
+                            BorderThickness="0,0,0,3" Padding="15,10" Margin="0,0,4,0">
                         <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource GoldBrightBrush}" />
-                            <Setter TargetName="Bd" Property="Background" Value="#1E2330" />
-                            <Setter Property="Foreground" Value="{StaticResource ClinicalWhiteBrush}" />
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource GoldBrightBrush}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgTabSelectedBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource ClinicalWhiteBrush}" />
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="Foreground" Value="{StaticResource ClinicalWhiteBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource ClinicalWhiteBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

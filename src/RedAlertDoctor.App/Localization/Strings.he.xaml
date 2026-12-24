@@ -1,0 +1,157 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- Window & Branding -->
+    <sys:String x:Key="AppTitle">Red Alert Doctor — מחליף רשתות וכלי אבחון ותיקון</sys:String>
+    <sys:String x:Key="BrandTitle">RED ALERT DOCTOR</sys:String>
+    <sys:String x:Key="BrandSubtitle">כלי רשתות ובריאות ל-Red Alert 3</sys:String>
+    <sys:String x:Key="StatusReady">Red Alert Doctor מוכן לפעולה.</sys:String>
+    <sys:String x:Key="StatusFooterVersion">v1.2.0 · גיבויים הפיכים פעילים</sys:String>
+
+    <!-- Language & Theme Controls -->
+    <sys:String x:Key="ThemeSystem">אוטומטי (מערכת)</sys:String>
+    <sys:String x:Key="ThemeDark">כהה</sys:String>
+    <sys:String x:Key="ThemeLight">בהיר</sys:String>
+    <sys:String x:Key="LangAutoSuffix">(אוטומטי)</sys:String>
+    <sys:String x:Key="TooltipLanguage">שפת הממשק (מזהה אוטומטית את שפת Windows אם אנגלית, עברית או רוסית)</sys:String>
+    <sys:String x:Key="TooltipTheme">ערכת צבעים (אוטומטי עוקב אחר מצב בהיר/כהה של Windows)</sys:String>
+
+    <!-- Sidebar -->
+    <sys:String x:Key="SidebarHealthReady">מוכן לבדיקה</sys:String>
+    <sys:String x:Key="SidebarHealthReadySub">בחר רשת כדי לעבור אליה או לאבחן בעיות.</sys:String>
+    <sys:String x:Key="SidebarInstallHeader">התקנת המשחק</sys:String>
+    <sys:String x:Key="SidebarNoInstall">לא נבחרה תיקיית RA3</sys:String>
+    <sys:String x:Key="SidebarNoInstallFound">לא נמצאה תיקיית RA3 — לחץ עיון...</sys:String>
+    <sys:String x:Key="BtnBrowse">עיון...</sys:String>
+    <sys:String x:Key="BadgeMirrorActive">תיקיית Mirror ללא קונפליקטים פעילה</sys:String>
+    <sys:String x:Key="BtnUndoBackups">ביטול / גיבויים</sys:String>
+    <sys:String x:Key="BtnRefresh">רענון</sys:String>
+
+    <!-- Tabs -->
+    <sys:String x:Key="TabSwitchPlay">החלף ושחק</sys:String>
+    <sys:String x:Key="TabDoctor">דוקטור (אבחון)</sys:String>
+    <sys:String x:Key="TabProfilesCampaign">פרופילים וקמפיין</sys:String>
+
+    <!-- Tab 1: Switch & Play -->
+    <sys:String x:Key="SwitchHeadline">באיזו רשת ברצונך לשחק?</sys:String>
+    <sys:String x:Key="SwitchSubheadline">הדוקטור מכין פרופיל נפרד ונקי (שיורש את הגדרות הגרפיקה והמקשים שלך), מבודד קבצי רשת ומפעיל ללא שום קונפליקט.</sys:String>
+
+    <sys:String x:Key="CardCcoTitle">C&amp;C:ONLINE</sys:String>
+    <sys:String x:Key="CardCcoTags">Tacitus · BattleLab · פאץ' 1.12.8</sys:String>
+    <sys:String x:Key="CardCcoDesc">מפעיל את Data\dsound.dll, סוגר כל Battle.net פתוח ברקע, מחליף gp.info ועובר לפרופיל ה-*CCO שלך.</sys:String>
+
+    <sys:String x:Key="CardBnTitle">RA3 BATTLE.NET</sys:String>
+    <sys:String x:Key="CardBnTags">NativeDll · Corona · RA3E (1.12)</sys:String>
+    <sys:String x:Key="CardBnDesc">משהה את Data\dsound.dll (או משתמש ב-Mirror המבודד), מחליף gp.info ועובר לפרופיל ה-*BN שלך.</sys:String>
+
+    <sys:String x:Key="CardOfflineTitle">אופליין / קמפיין</sys:String>
+    <sys:String x:Key="CardOfflineTags">קמפיין · סקירמיש · LAN</sys:String>
+    <sys:String x:Key="CardOfflineDesc">שומר על הפרופיל הפעיל הנוכחי ומפעיל את Red Alert 3 ישירות בלי לגעת בקבצי הרשת.</sys:String>
+
+    <sys:String x:Key="ProfileCardHeader">פרופיל רשת ייעודי וירושת הגדרות</sys:String>
+    <sys:String x:Key="ProfileForNetworkLabel">פרופיל עבור הרשת שנבחרה:</sys:String>
+    <sys:String x:Key="ChkSyncGraphicsText">הורש / סנכרן גרפיקה, רזולוציה, שמע ומקשים מהפרופיל האחרון (לעולם לא מעתיק סיסמאות)</sys:String>
+    <sys:String x:Key="ChkInheritCampaignText">הורש את שלבי הקמפיין הפתוחים (ProfileData.ini) בעת יצירת פרופיל רשת חדש</sys:String>
+    <sys:String x:Key="ChkSmartMirrorText">צור אוטומטית תיקיית Mirror מבודדת (~10MB) לבאטלנט לפני ההפעלה (מומלץ ב-NTFS)</sys:String>
+
+    <sys:String x:Key="BtnPrepareAndLaunchFmt">הכן והפעל {0}</sys:String>
+    <sys:String x:Key="BtnPrepareOnly">הכן בלבד (בלי להפעיל)</sys:String>
+    <sys:String x:Key="BtnRunDoctorFirst">הרץ אבחון קודם</sys:String>
+
+    <sys:String x:Key="MirrorCardHeader">מצב אפס-קונפליקט — תיקיית MIRROR מבודדת לבאטלנט (~10MB)</sys:String>
+    <sys:String x:Key="MirrorDescInactive">יוצר תיקיית קישורי NTFS קלה ('Red Alert 3 - BattleNet') עם גרסה 1.12 נקייה + 4GB LAA וללא שום קובץ dsound.dll/Tacitus, ואז סוגר ומכוון את RA3 Battle.net אליה. בשילוב חסימת ההזרקה ברקע, שתי הרשתות לא יוכלו להתנגש לעולם!</sys:String>
+    <sys:String x:Key="MirrorDescActiveFmt">פעיל בנתיב: {0}. לקוח RA3 Battle.net רץ מתיקיית ה-Mirror הנקייה בזמן שהתיקייה הראשית נשארת שמורה ל-C&amp;C:Online. במעבר ל-C&amp;C:Online הדוקטור סוגר אוטומטית את באטלנט כדי למנוע הזרקת NativeDll.dll.</sys:String>
+    <sys:String x:Key="BtnEnableMirror">הפעל Zero-Conflict Mirror</sys:String>
+    <sys:String x:Key="BtnRevertMirror">בטל והסר Mirror</sys:String>
+
+    <sys:String x:Key="ShortcutsCardHeader">קיצורי דרך חכמים לשולחן העבודה (הפעלה בלחיצה לכל רשת)</sys:String>
+    <sys:String x:Key="ShortcutsDescInactive">יוצר קיצורי דרך 'Play RA3 - C&amp;C Online' ו-'Play RA3 - Battle.net' על שולחן העבודה שמחליפים פרופיל, סוגרים הזרקות רקע של באטלנט ומפעילים תוך שנייה — בלי לפתוח את הדוקטור.</sys:String>
+    <sys:String x:Key="ShortcutsDescActive">פעיל על שולחן העבודה: 'Play RA3 - C&amp;C Online' ו-'Play RA3 - Battle.net'. לחיצה כפולה על כל אחד מהם תעבור רשת ותפעיל נקי בלי קונפליקטים!</sys:String>
+    <sys:String x:Key="BtnCreateShortcuts">צור קיצורי דרך חכמים</sys:String>
+    <sys:String x:Key="BtnRecreateShortcuts">צור מחדש קיצורי דרך</sys:String>
+    <sys:String x:Key="BtnRemoveShortcuts">הסר קיצורי דרך</sys:String>
+
+    <!-- Tab 2: Doctor -->
+    <sys:String x:Key="DiagHeadline">לאיזו רשת תרצה לאבחן ולתקן את המשחק?</sys:String>
+    <sys:String x:Key="DiagSubheadline">הדוקטור מתאים כל בדיקה ותיקון (dsound.dll, 1.12 מול 1.13, פאץ' 1.12.8, LAA, gp.info, hosts, פיירוול ולקוח באטלנט) לרשת שתבחר.</sys:String>
+    <sys:String x:Key="NetCco">C&amp;C:Online</sys:String>
+    <sys:String x:Key="NetBn">RA3 Battle.net</sys:String>
+    <sys:String x:Key="NetOffline">אופליין / כללי</sys:String>
+    <sys:String x:Key="NetOfflineCampaign">אופליין / קמפיין</sys:String>
+    <sys:String x:Key="BtnRefreshDnsCache">רענן DNS וקאש</sys:String>
+    <sys:String x:Key="BtnCopySupportReport">העתק דוח תמיכה</sys:String>
+    <sys:String x:Key="BtnRunFullCheckup">הרץ בדיקה מלאה</sys:String>
+    <sys:String x:Key="BtnFixAllSafe">תקן את כל הבטוחים</sys:String>
+    <sys:String x:Key="DiagDefaultSummary">הרץ בדיקה כדי לאבחן את התקנת המשחק.</sys:String>
+    <sys:String x:Key="DiagSummaryFmt">{0}: {1} קריטיים · {2} אזהרות · {3} תקינים</sys:String>
+    <sys:String x:Key="DiagInspectingFmt">בודק את: {0}</sys:String>
+    <sys:String x:Key="DiagInspectingMirrorFmt">בודק תיקיית Mirror: {0}</sys:String>
+
+    <sys:String x:Key="HealthCriticalFmt">{0} קונפליקטים קריטיים</sys:String>
+    <sys:String x:Key="HealthCriticalSubFmt">עבור {0} — פתח את לשונית הדוקטור לתיקון מיידי.</sys:String>
+    <sys:String x:Key="HealthWarningFmt">נמצאו {0} אזהרות</sys:String>
+    <sys:String x:Key="HealthWarningSubFmt">עבור {0} — זמינים תיקונים בלחיצה אחת.</sys:String>
+    <sys:String x:Key="HealthOkFmt">תקין עבור {0}</sys:String>
+    <sys:String x:Key="HealthOkSub">לא נמצאו קונפליקטים. מוכן למשחק!</sys:String>
+
+    <sys:String x:Key="SevCritical">קריטי</sys:String>
+    <sys:String x:Key="SevWarning">אזהרה</sys:String>
+    <sys:String x:Key="SevHealthy">תקין</sys:String>
+    <sys:String x:Key="SevInfo">מידע</sys:String>
+
+    <!-- Tab 3: Profiles & Campaign -->
+    <sys:String x:Key="ProfilesHeadline">פרופילים במשחק ופותח שלבי קמפיין</sys:String>
+    <sys:String x:Key="ProfilesSubheadline">נהל פרופילים מתוך directory.ini, העתק גרפיקה ומקשים בצורה נקייה, או פתח את כל 27 שלבי הקמפיין עם אפשרות ביטול בלחיצה.</sys:String>
+    <sys:String x:Key="BadgeActive">פעיל</sys:String>
+    <sys:String x:Key="LabelCampaign">קמפיין: </sys:String>
+    <sys:String x:Key="LabelResolution">   ·   רזולוציה: </sys:String>
+    <sys:String x:Key="BtnSetActiveProfile">הגדר כפרופיל פעיל</sys:String>
+    <sys:String x:Key="BtnAssignCco">שייך ל-C&amp;C:Online</sys:String>
+    <sys:String x:Key="BtnAssignBn">שייך ל-Battle.net</sys:String>
+    <sys:String x:Key="BtnCloneProfile">שכפל פרופיל נקי</sys:String>
+    <sys:String x:Key="BtnSyncGraphics">סנכרן גרפיקה לפרופיל הפעיל</sys:String>
+    <sys:String x:Key="BtnOpenProfilesFolder">פתח תיקיית פרופילים</sys:String>
+
+    <sys:String x:Key="CampaignCardHeader">פותח כל שלבי הקמפיין (קודק PPK מאומת מהמשחק)</sys:String>
+    <sys:String x:Key="CampaignDefaultNote">פותח את כל 27 השלבים (9 בעלות הברית, 9 האימפריה, 9 סובייטים) ישירות בתוך ProfileData.ini של הפרופיל הנבחר בלי להוריד קבצים ובלי לאבד שמירות או מקשים. מגובה אוטומטית.</sys:String>
+    <sys:String x:Key="CampaignSelectedNoteFmt">פרופיל נבחר: '{0}' ({1}). פותח את כל 27 השלבים ישירות ב-ProfileData.ini עם גיבוי אוטומטי וביטול בלחיצה.</sys:String>
+    <sys:String x:Key="ChkUnlockMoviesText">פתח גם את כל סרטוני הקמפיין (FMV) בקובץ movies.ini</sys:String>
+    <sys:String x:Key="BtnUnlockAll27">פתח את כל 27 השלבים</sys:String>
+    <sys:String x:Key="BtnRestoreCampaign">שחזר התקדמות קודמת</sys:String>
+
+    <!-- Profile hints -->
+    <sys:String x:Key="HintExistingCcoFmt">יפעיל את פרופיל ה-C&amp;C:Online הקיים '{0}'.</sys:String>
+    <sys:String x:Key="HintExistingBnFmt">יפעיל את פרופיל ה-Battle.net הקיים '{0}'.</sys:String>
+    <sys:String x:Key="HintCreateProfileFmt">ייצור פרופיל חדש שיורש גרפיקה ומקשים מתוך '{0}'.</sys:String>
+    <sys:String x:Key="HintOfflineProfile">שומר על הפרופיל הפעיל הנוכחי לקמפיין וסקירמיש.</sys:String>
+
+    <!-- Backups Window -->
+    <sys:String x:Key="BackupsTitle">Red Alert Doctor — היסטוריית גיבויים וביטול</sys:String>
+    <sys:String x:Key="BackupsHeader">היסטוריית גיבויים וביטול שינויים</sys:String>
+    <sys:String x:Key="BackupsSubheader">כל פעולה שמבצע Red Alert Doctor שומרת גיבוי מלא לפני שינוי קבצים או ערכי רג'יסטרי.</sys:String>
+    <sys:String x:Key="BtnUndoRestore">בטל / שחזר</sys:String>
+    <sys:String x:Key="BtnOpenBackupsFolder">פתח תיקיית גיבויים</sys:String>
+    <sys:String x:Key="BtnClose">סגור</sys:String>
+
+    <!-- Uninstall Wizard -->
+    <sys:String x:Key="UninstallTitle">הסרת Red Alert Doctor — ניקוי סלקטיבי</sys:String>
+    <sys:String x:Key="UninstallHeader">הסרת RED ALERT DOCTOR</sys:String>
+    <sys:String x:Key="UninstallSubheader">בחר אילו שינויים שביצע הדוקטור תרצה להחזיר למצבם הקודם לפני ההסרה. ברירות המחדל המומלצות כבר מסומנות למטה.</sys:String>
+    <sys:String x:Key="UninstallOptionsHeader">אפשרויות ניקוי סלקטיבי</sys:String>
+    <sys:String x:Key="BtnRevertEverything">שחזר הכול (כאילו לא הותקן מעולם)</sys:String>
+    <sys:String x:Key="UninstallMirrorTitle">הסר את תיקיית ה-Mirror ושחזר את נתיב המשחק של RA3 Battle.net</sys:String>
+    <sys:String x:Key="UninstallMirrorDesc">ברירת מחדל: מסומן. מוחק בבטחה רק את תיקיית ה-Mirror (~10MB) מבלי לגעת בקבצי המשחק המקוריים.</sys:String>
+    <sys:String x:Key="UninstallNetTitle">שחזר את Data\dsound.dll, winmm.dll ו-Data\gp.info למצב שלפני הדוקטור</sys:String>
+    <sys:String x:Key="UninstallNetDesc">ברירת מחדל: מסומן. מוודא שלא נשארים קבצי פרוקסי מושבתים (.disabled) בתיקיית Data.</sys:String>
+    <sys:String x:Key="UninstallProfilesTitle">בטל גם פרופילים שנוצרו (*CCO/*BN) ופתיחת 27 שלבי הקמפיין</sys:String>
+    <sys:String x:Key="UninstallProfilesDesc">ברירת מחדל: לא מסומן (שמור). שומר על הפרופילים המופרדים, המקשים ושלבי הקמפיין שפתחת.</sys:String>
+    <sys:String x:Key="UninstallStabilityTitle">בטל גם תיקוני יציבות (4GB/LAA, High-DPI, 1.12.8/1.14 SkuDef, רג'יסטרי)</sys:String>
+    <sys:String x:Key="UninstallStabilityDesc">ברירת מחדל: לא מסומן (שמור). משאיר תיקונים בטוחים שמשפרים יציבות ב-Windows 10/11.</sys:String>
+    <sys:String x:Key="UninstallAppDataTitle">מחק הגדרות, לוגים, קיצורי דרך מהירים וארכיון גיבויים של הדוקטור</sys:String>
+    <sys:String x:Key="UninstallAppDataDesc">ברירת מחדל: מסומן. מסיר את %LOCALAPPDATA%\RedAlertDoctor ואת קיצורי הדרך לאחר השחזור.</sys:String>
+    <sys:String x:Key="BtnResetDefaults">אפס לברירת מחדל</sys:String>
+    <sys:String x:Key="BtnCancelUninstall">בטל הסרה</sys:String>
+    <sys:String x:Key="BtnContinueUninstall">המשך בהסרה</sys:String>
+
+</ResourceDictionary>

@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Threading;
+using RedAlertDoctor.App.Services;
 using RedAlertDoctor.App.Views;
 using RedAlertDoctor.Core.Models;
 using RedAlertDoctor.Core.Services;
@@ -27,9 +28,15 @@ public partial class App : Application
             return;
         }
 
+        var settings = new DoctorSettingsService().Load();
+        AppLanguage? cliLang = ParseCliLanguage(args);
+        AppThemeMode? cliTheme = ParseCliTheme(args);
+        ThemeAndLocalizationManager.Initialize(settings, cliLang, cliTheme);
+
         if (args.Length >= 1 && args[0].Equals("--uninstall-wizard", StringComparison.OrdinalIgnoreCase))
         {
             var wizard = new UninstallWizardWindow();
+            ThemeAndLocalizationManager.ApplyWindowFlowDirection(wizard);
             bool? confirmed = wizard.ShowDialog();
             Shutdown(confirmed == true ? 0 : 1);
             return;
@@ -45,16 +52,55 @@ public partial class App : Application
         if (args.Length >= 2 && args[0].Equals("--smoke-test-tabs", StringComparison.OrdinalIgnoreCase))
         {
             _smokeTestMode = true;
-            var smokeMain = new MainWindow(smokeTestOutputDir: args[1]);
+            var smokeMain = new MainWindow(smokeTestOutputDir: args[1], cliLangOverride: cliLang, cliThemeOverride: cliTheme);
+            ThemeAndLocalizationManager.ApplyWindowFlowDirection(smokeMain);
             MainWindow = smokeMain;
             smokeMain.Show();
             return;
         }
 
         var main = new MainWindow();
+        ThemeAndLocalizationManager.ApplyWindowFlowDirection(main);
         MainWindow = main;
         main.Closed += (_, _) => Shutdown(0);
         main.Show();
+    }
+
+    private static AppLanguage? ParseCliLanguage(string[] args)
+    {
+        for (int i = 0; i < args.Length - 1; i++)
+        {
+            if (args[i].Equals("--lang", StringComparison.OrdinalIgnoreCase))
+            {
+                return args[i + 1].Trim().ToLowerInvariant() switch
+                {
+                    "en" or "english" => AppLanguage.English,
+                    "he" or "iw" or "hebrew" => AppLanguage.Hebrew,
+                    "ru" or "russian" => AppLanguage.Russian,
+                    "auto" => AppLanguage.Auto,
+                    _ => null
+                };
+            }
+        }
+        return null;
+    }
+
+    private static AppThemeMode? ParseCliTheme(string[] args)
+    {
+        for (int i = 0; i < args.Length - 1; i++)
+        {
+            if (args[i].Equals("--theme", StringComparison.OrdinalIgnoreCase))
+            {
+                return args[i + 1].Trim().ToLowerInvariant() switch
+                {
+                    "dark" => AppThemeMode.Dark,
+                    "light" => AppThemeMode.Light,
+                    "system" or "auto" => AppThemeMode.System,
+                    _ => null
+                };
+            }
+        }
+        return null;
     }
 
     private static int RunHeadlessQuickLaunch(string networkArg)

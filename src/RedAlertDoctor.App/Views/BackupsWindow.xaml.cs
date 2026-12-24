@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
+using RedAlertDoctor.App.Services;
 using RedAlertDoctor.Core.Services;
 
 namespace RedAlertDoctor.App.Views;
@@ -14,6 +15,7 @@ public partial class BackupsWindow : Window
     {
         _backups = backups;
         InitializeComponent();
+        ThemeAndLocalizationManager.ApplyWindowFlowDirection(this);
         RefreshList();
     }
 

@@ -1,0 +1,52 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Dr. Natasha / Soviet Medical Corps — CLINICAL LIGHT PALETTE -->
+    <SolidColorBrush x:Key="BgInkBrush" Color="#F2F4F8" />
+    <SolidColorBrush x:Key="BgSidebarBrush" Color="#E6EBF2" />
+    <SolidColorBrush x:Key="BgSidebarHeaderBrush" Color="#9E161C" />
+    <SolidColorBrush x:Key="BgSidebarFooterBrush" Color="#DCE2EC" />
+    <SolidColorBrush x:Key="BgTabBarBrush" Color="#E2E8F0" />
+    <SolidColorBrush x:Key="BgTabSelectedBrush" Color="#F2F4F8" />
+    <SolidColorBrush x:Key="BgStatusBarBrush" Color="#DDE4EE" />
+    <SolidColorBrush x:Key="BgSpeechPillBrush" Color="#F5FFFFFF" />
+    <SolidColorBrush x:Key="BgSurfaceBrush" Color="#E9EEF6" />
+    <SolidColorBrush x:Key="BgCardBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="BgCardSelectedBrush" Color="#FFF1F2" />
+    <SolidColorBrush x:Key="BgCardHoverBrush" Color="#EFF3FA" />
+    <SolidColorBrush x:Key="BgProfileItemBrush" Color="#F7F9FC" />
+    <SolidColorBrush x:Key="BgCampaignCardBrush" Color="#FFF9EA" />
+    <SolidColorBrush x:Key="BgInputBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="BgComboBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="BgGoldButtonBrush" Color="#FFF4D1" />
+    <SolidColorBrush x:Key="BgGoldButtonHoverBrush" Color="#FDE7AA" />
+    <SolidColorBrush x:Key="BgGoldButtonPressedBrush" Color="#F5D57A" />
+    <SolidColorBrush x:Key="BgMirrorBadgeBrush" Color="#E6F8EE" />
+    <SolidColorBrush x:Key="BgBadgeActiveBrush" Color="#E5F7EC" />
+    <SolidColorBrush x:Key="BgBadgeTagBrush" Color="#FFF2CC" />
+    <SolidColorBrush x:Key="BgSeverityCriticalBrush" Color="#FEE2E2" />
+    <SolidColorBrush x:Key="BgSeverityWarningBrush" Color="#FEF3C7" />
+    <SolidColorBrush x:Key="BgSeverityHealthyBrush" Color="#DCFCE7" />
+    <SolidColorBrush x:Key="BgSeverityInfoBrush" Color="#E0F2FE" />
+
+    <SolidColorBrush x:Key="BorderInkBrush" Color="#C6D0DF" />
+    <SolidColorBrush x:Key="CrimsonBrush" Color="#B81D24" />
+    <SolidColorBrush x:Key="CrimsonHoverBrush" Color="#CC232B" />
+    <SolidColorBrush x:Key="CrimsonPressedBrush" Color="#8E141A" />
+    <SolidColorBrush x:Key="GoldBrush" Color="#B8860B" />
+    <SolidColorBrush x:Key="GoldBrightBrush" Color="#9A6B06" />
+    <SolidColorBrush x:Key="BannerGoldTextBrush" Color="#FFE07D" />
+    <SolidColorBrush x:Key="BannerMutedTextBrush" Color="#F9D9DB" />
+    <SolidColorBrush x:Key="OnCrimsonTextBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ClinicalWhiteBrush" Color="#161B26" />
+    <SolidColorBrush x:Key="MutedTextBrush" Color="#4C586D" />
+    <SolidColorBrush x:Key="HealthyBrush" Color="#15803D" />
+    <SolidColorBrush x:Key="WarningBrush" Color="#B45309" />
+    <SolidColorBrush x:Key="CriticalBrush" Color="#DC2626" />
+    <SolidColorBrush x:Key="InfoBrush" Color="#0369A1" />
+
+    <RadialGradientBrush x:Key="SovietSunburstBrush" Center="0.5,0.42" GradientOrigin="0.5,0.42" RadiusX="0.78" RadiusY="0.65">
+        <GradientStop Color="#4DB81D24" Offset="0.0" />
+        <GradientStop Color="#22B81D24" Offset="0.48" />
+        <GradientStop Color="#00E6EBF2" Offset="1.0" />
+    </RadialGradientBrush>
+</ResourceDictionary>

@@ -1,0 +1,157 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- Window & Branding -->
+    <sys:String x:Key="AppTitle">Red Alert Doctor — Network Switcher &amp; Repair Utility</sys:String>
+    <sys:String x:Key="BrandTitle">RED ALERT DOCTOR</sys:String>
+    <sys:String x:Key="BrandSubtitle">RA3 Network &amp; Health Utility</sys:String>
+    <sys:String x:Key="StatusReady">Red Alert Doctor ready.</sys:String>
+    <sys:String x:Key="StatusFooterVersion">v1.2.0 · Reversible Backups Enabled</sys:String>
+
+    <!-- Language & Theme Controls -->
+    <sys:String x:Key="ThemeSystem">Auto (System)</sys:String>
+    <sys:String x:Key="ThemeDark">Dark</sys:String>
+    <sys:String x:Key="ThemeLight">Light</sys:String>
+    <sys:String x:Key="LangAutoSuffix">(Auto)</sys:String>
+    <sys:String x:Key="TooltipLanguage">Interface language (auto-matches Windows OS if English, Hebrew, or Russian)</sys:String>
+    <sys:String x:Key="TooltipTheme">Color theme (Auto follows Windows Light/Dark mode)</sys:String>
+
+    <!-- Sidebar -->
+    <sys:String x:Key="SidebarHealthReady">Ready for Checkup</sys:String>
+    <sys:String x:Key="SidebarHealthReadySub">Select a network to switch or diagnose.</sys:String>
+    <sys:String x:Key="SidebarInstallHeader">GAME INSTALLATION</sys:String>
+    <sys:String x:Key="SidebarNoInstall">No RA3 folder selected</sys:String>
+    <sys:String x:Key="SidebarNoInstallFound">No RA3 folder found — click Browse...</sys:String>
+    <sys:String x:Key="BtnBrowse">Browse...</sys:String>
+    <sys:String x:Key="BadgeMirrorActive">Zero-Conflict NTFS Mirror Active</sys:String>
+    <sys:String x:Key="BtnUndoBackups">Undo / Backups</sys:String>
+    <sys:String x:Key="BtnRefresh">Refresh</sys:String>
+
+    <!-- Tabs -->
+    <sys:String x:Key="TabSwitchPlay">Switch &amp; Play</sys:String>
+    <sys:String x:Key="TabDoctor">Doctor (Diagnostics)</sys:String>
+    <sys:String x:Key="TabProfilesCampaign">Profiles &amp; Campaign</sys:String>
+
+    <!-- Tab 1: Switch & Play -->
+    <sys:String x:Key="SwitchHeadline">WHICH NETWORK DO YOU WANT TO PLAY ON?</sys:String>
+    <sys:String x:Key="SwitchSubheadline">Red Alert Doctor prepares a clean dedicated profile (inheriting your graphics &amp; hotkeys), isolates network files, and launches with zero conflicts.</sys:String>
+
+    <sys:String x:Key="CardCcoTitle">C&amp;C:ONLINE</sys:String>
+    <sys:String x:Key="CardCcoTags">Tacitus · BattleLab · Patch 1.12.8</sys:String>
+    <sys:String x:Key="CardCcoDesc">Activates Data\dsound.dll, closes any background Battle.net auto-injector, swaps gp.info, and switches to your *CCO profile.</sys:String>
+
+    <sys:String x:Key="CardBnTitle">RA3 BATTLE.NET</sys:String>
+    <sys:String x:Key="CardBnTags">NativeDll · Corona · RA3E (1.12)</sys:String>
+    <sys:String x:Key="CardBnDesc">Pauses Data\dsound.dll (or uses your Zero-Conflict Mirror), swaps gp.info, and switches to your *BN profile.</sys:String>
+
+    <sys:String x:Key="CardOfflineTitle">OFFLINE / CAMPAIGN</sys:String>
+    <sys:String x:Key="CardOfflineTags">Campaign · Skirmish · LAN</sys:String>
+    <sys:String x:Key="CardOfflineDesc">Keeps your current active profile and launches Red Alert 3 directly without touching network hooks.</sys:String>
+
+    <sys:String x:Key="ProfileCardHeader">DEDICATED NETWORK PROFILE &amp; SETTINGS INHERITANCE</sys:String>
+    <sys:String x:Key="ProfileForNetworkLabel">Profile for selected network:</sys:String>
+    <sys:String x:Key="ChkSyncGraphicsText">Inherit / sync graphics, resolution, audio &amp; hotkeys from last active profile (never copies login passwords)</sys:String>
+    <sys:String x:Key="ChkInheritCampaignText">Inherit unlocked campaign missions (ProfileData.ini) when creating a new network profile</sys:String>
+    <sys:String x:Key="ChkSmartMirrorText">Auto-create isolated ~10 MB Battle.net Mirror before launching (Recommended on NTFS)</sys:String>
+
+    <sys:String x:Key="BtnPrepareAndLaunchFmt">Prepare &amp; Launch {0}</sys:String>
+    <sys:String x:Key="BtnPrepareOnly">Prepare Only (Don't Launch)</sys:String>
+    <sys:String x:Key="BtnRunDoctorFirst">Run Doctor Checkup First</sys:String>
+
+    <sys:String x:Key="MirrorCardHeader">ZERO-CONFLICT MODE — ISOLATED BATTLE.NET MIRROR (~10 MB)</sys:String>
+    <sys:String x:Key="MirrorDescInactive">Creates a lightweight NTFS hardlink mirror ('Red Alert 3 - BattleNet') with clean 1.12 + 4GB LAA and ZERO dsound.dll/Tacitus files, then closes &amp; updates RA3 Battle.net to use it. Combined with Doctor's auto-injector guard, neither network can ever conflict with the other!</sys:String>
+    <sys:String x:Key="MirrorDescActiveFmt">Active at: {0}. RA3 Battle.net launches from this clean ~10 MB mirror while your primary folder stays untouched for C&amp;C:Online. Doctor also closes Battle.net automatically when switching to C&amp;C:Online so NativeDll.dll cannot auto-inject.</sys:String>
+    <sys:String x:Key="BtnEnableMirror">Enable Zero-Conflict Mirror</sys:String>
+    <sys:String x:Key="BtnRevertMirror">Revert &amp; Remove Mirror</sys:String>
+
+    <sys:String x:Key="ShortcutsCardHeader">FOOLPROOF DESKTOP SHORTCUTS (1-CLICK LAUNCH PER NETWORK)</sys:String>
+    <sys:String x:Key="ShortcutsDescInactive">Creates 'Play RA3 - C&amp;C Online' and 'Play RA3 - Battle.net' Desktop shortcuts that switch profiles, close background Battle.net auto-injectors, and launch cleanly in under 1 second — without even opening Doctor.</sys:String>
+    <sys:String x:Key="ShortcutsDescActive">Active on Desktop: 'Play RA3 - C&amp;C Online' and 'Play RA3 - Battle.net'. Double-click either shortcut for 1-click zero-conflict switching &amp; launch!</sys:String>
+    <sys:String x:Key="BtnCreateShortcuts">Create Quick-Launch Shortcuts</sys:String>
+    <sys:String x:Key="BtnRecreateShortcuts">Recreate Quick-Launch Shortcuts</sys:String>
+    <sys:String x:Key="BtnRemoveShortcuts">Remove Shortcuts</sys:String>
+
+    <!-- Tab 2: Doctor -->
+    <sys:String x:Key="DiagHeadline">WHICH NETWORK ARE YOU DIAGNOSING &amp; REPAIRING FOR?</sys:String>
+    <sys:String x:Key="DiagSubheadline">Doctor tailors every check and fix (dsound.dll, 1.12 vs 1.13, 1.12.8, LAA, gp.info, hosts, Firewall, Battle.net client) to your chosen network.</sys:String>
+    <sys:String x:Key="NetCco">C&amp;C:Online</sys:String>
+    <sys:String x:Key="NetBn">RA3 Battle.net</sys:String>
+    <sys:String x:Key="NetOffline">Offline / General</sys:String>
+    <sys:String x:Key="NetOfflineCampaign">Offline / Campaign</sys:String>
+    <sys:String x:Key="BtnRefreshDnsCache">Refresh DNS &amp; Cache</sys:String>
+    <sys:String x:Key="BtnCopySupportReport">Copy Support Report</sys:String>
+    <sys:String x:Key="BtnRunFullCheckup">Run Full Checkup</sys:String>
+    <sys:String x:Key="BtnFixAllSafe">Fix All Safe Issues</sys:String>
+    <sys:String x:Key="DiagDefaultSummary">Run a checkup to inspect your installation.</sys:String>
+    <sys:String x:Key="DiagSummaryFmt">{0}: {1} Critical · {2} Warnings · {3} Healthy</sys:String>
+    <sys:String x:Key="DiagInspectingFmt">Inspecting: {0}</sys:String>
+    <sys:String x:Key="DiagInspectingMirrorFmt">Inspecting Zero-Conflict Mirror: {0}</sys:String>
+
+    <sys:String x:Key="HealthCriticalFmt">{0} Critical Conflict(s)</sys:String>
+    <sys:String x:Key="HealthCriticalSubFmt">For {0} — open Doctor tab to fix cleanly.</sys:String>
+    <sys:String x:Key="HealthWarningFmt">{0} Warning(s) Found</sys:String>
+    <sys:String x:Key="HealthWarningSubFmt">For {0} — quick 1-click fixes available.</sys:String>
+    <sys:String x:Key="HealthOkFmt">Healthy for {0}</sys:String>
+    <sys:String x:Key="HealthOkSub">No conflicts detected. Ready to play!</sys:String>
+
+    <sys:String x:Key="SevCritical">CRITICAL</sys:String>
+    <sys:String x:Key="SevWarning">WARNING</sys:String>
+    <sys:String x:Key="SevHealthy">HEALTHY</sys:String>
+    <sys:String x:Key="SevInfo">INFO</sys:String>
+
+    <!-- Tab 3: Profiles & Campaign -->
+    <sys:String x:Key="ProfilesHeadline">IN-GAME PROFILES &amp; CAMPAIGN UNLOCKER</sys:String>
+    <sys:String x:Key="ProfilesSubheadline">Manage RA3 profiles from directory.ini, copy graphics &amp; hotkeys cleanly between profiles, or unlock all 27 campaign missions with 1-click Undo.</sys:String>
+    <sys:String x:Key="BadgeActive">ACTIVE</sys:String>
+    <sys:String x:Key="LabelCampaign">Campaign: </sys:String>
+    <sys:String x:Key="LabelResolution">   ·   Resolution: </sys:String>
+    <sys:String x:Key="BtnSetActiveProfile">Set as Active Profile</sys:String>
+    <sys:String x:Key="BtnAssignCco">Assign to C&amp;C:Online</sys:String>
+    <sys:String x:Key="BtnAssignBn">Assign to Battle.net</sys:String>
+    <sys:String x:Key="BtnCloneProfile">Clone Clean Profile</sys:String>
+    <sys:String x:Key="BtnSyncGraphics">Sync Graphics -&gt; Active</sys:String>
+    <sys:String x:Key="BtnOpenProfilesFolder">Open Profiles Folder</sys:String>
+
+    <sys:String x:Key="CampaignCardHeader">CAMPAIGN MISSION UNLOCKER (VERIFIED NATIVE PPK CODEC)</sys:String>
+    <sys:String x:Key="CampaignDefaultNote">Unlocks all 27 missions (9 Allied, 9 Empire, 9 Soviet) directly in the selected profile's ProfileData.ini without external downloads or losing your hotkeys/saves. Automatically backed up.</sys:String>
+    <sys:String x:Key="CampaignSelectedNoteFmt">Selected profile: '{0}' ({1}). Unlocks all 27 missions directly in ProfileData.ini with automatic backup &amp; 1-click Undo.</sys:String>
+    <sys:String x:Key="ChkUnlockMoviesText">Also unlock all campaign FMV cutscenes in movies.ini</sys:String>
+    <sys:String x:Key="BtnUnlockAll27">Unlock All 27 Missions</sys:String>
+    <sys:String x:Key="BtnRestoreCampaign">Restore Previous Progress</sys:String>
+
+    <!-- Profile hints -->
+    <sys:String x:Key="HintExistingCcoFmt">Will activate existing C&amp;C:Online profile '{0}'.</sys:String>
+    <sys:String x:Key="HintExistingBnFmt">Will activate existing Battle.net profile '{0}'.</sys:String>
+    <sys:String x:Key="HintCreateProfileFmt">Will create new profile inheriting graphics/hotkeys from '{0}'.</sys:String>
+    <sys:String x:Key="HintOfflineProfile">Keeps your current active profile for campaign / skirmish.</sys:String>
+
+    <!-- Backups Window -->
+    <sys:String x:Key="BackupsTitle">Red Alert Doctor — Backup &amp; Undo History</sys:String>
+    <sys:String x:Key="BackupsHeader">BACKUP &amp; UNDO HISTORY</sys:String>
+    <sys:String x:Key="BackupsSubheader">Every change made by Red Alert Doctor creates a full snapshot before modifying files or registry keys.</sys:String>
+    <sys:String x:Key="BtnUndoRestore">Undo / Restore</sys:String>
+    <sys:String x:Key="BtnOpenBackupsFolder">Open Backups Folder</sys:String>
+    <sys:String x:Key="BtnClose">Close</sys:String>
+
+    <!-- Uninstall Wizard -->
+    <sys:String x:Key="UninstallTitle">Uninstall Red Alert Doctor — Selective Cleanup</sys:String>
+    <sys:String x:Key="UninstallHeader">UNINSTALL RED ALERT DOCTOR</sys:String>
+    <sys:String x:Key="UninstallSubheader">Choose which changes made by Red Alert Doctor to revert before removing the application. Sensible defaults are pre-selected below.</sys:String>
+    <sys:String x:Key="UninstallOptionsHeader">SELECTIVE CLEANUP OPTIONS</sys:String>
+    <sys:String x:Key="BtnRevertEverything">Revert Everything (As If Never Installed)</sys:String>
+    <sys:String x:Key="UninstallMirrorTitle">Remove Zero-Conflict NTFS Mirror &amp; restore RA3 Battle.net GamePath</sys:String>
+    <sys:String x:Key="UninstallMirrorDesc">Default: Checked. Safely deletes only the ~10 MB hardlink mirror; original game files are never touched.</sys:String>
+    <sys:String x:Key="UninstallNetTitle">Restore Data\dsound.dll, winmm.dll &amp; Data\gp.info to pre-Doctor state</sys:String>
+    <sys:String x:Key="UninstallNetDesc">Default: Checked. Ensures no .disabled proxy files are left stranded in your game Data folder.</sys:String>
+    <sys:String x:Key="UninstallProfilesTitle">Also revert created network profiles (*CCO/*BN) &amp; unlocked 27 campaign missions</sys:String>
+    <sys:String x:Key="UninstallProfilesDesc">Default: Unchecked (Keep). Keeps your separated profiles, hotkeys, and unlocked campaign missions.</sys:String>
+    <sys:String x:Key="UninstallStabilityTitle">Also revert stability fixes (4GB/LAA, High-DPI, 1.12.8/1.14 SkuDef, Registry)</sys:String>
+    <sys:String x:Key="UninstallStabilityDesc">Default: Unchecked (Keep). Keeps harmless fixes that improve game stability on Windows 10/11.</sys:String>
+    <sys:String x:Key="UninstallAppDataTitle">Delete Red Alert Doctor settings, logs, shortcuts &amp; backup archive</sys:String>
+    <sys:String x:Key="UninstallAppDataDesc">Default: Checked. Removes %LOCALAPPDATA%\RedAlertDoctor and quick-launch shortcuts after selected reverts finish.</sys:String>
+    <sys:String x:Key="BtnResetDefaults">Reset Defaults</sys:String>
+    <sys:String x:Key="BtnCancelUninstall">Cancel Uninstall</sys:String>
+    <sys:String x:Key="BtnContinueUninstall">Continue Uninstall</sys:String>
+
+</ResourceDictionary>

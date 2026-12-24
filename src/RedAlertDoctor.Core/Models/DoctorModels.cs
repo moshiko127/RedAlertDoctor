@@ -7,6 +7,21 @@ public enum TargetNetwork
     OfflineGeneral
 }
 
+public enum AppLanguage
+{
+    Auto,
+    English,
+    Hebrew,
+    Russian
+}
+
+public enum AppThemeMode
+{
+    System,
+    Dark,
+    Light
+}
+
 public enum InstallKind
 {
     Steam,
@@ -68,6 +83,8 @@ public sealed class DoctorSettings
     public bool SyncGraphicsOnSwitch { get; set; } = true;
     public bool InheritCampaignOnCreate { get; set; } = true;
     public bool AutoCreateMirrorOnBattleNetSwitch { get; set; } = true;
+    public AppLanguage Language { get; set; } = AppLanguage.Auto;
+    public AppThemeMode Theme { get; set; } = AppThemeMode.System;
 }
 
 public sealed class BackupFileEntry

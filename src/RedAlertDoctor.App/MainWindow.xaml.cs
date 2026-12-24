@@ -7,11 +7,19 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Microsoft.Win32;
+using RedAlertDoctor.App.Services;
 using RedAlertDoctor.App.Views;
 using RedAlertDoctor.Core.Models;
 using RedAlertDoctor.Core.Services;
 
 namespace RedAlertDoctor.App;
+
+public sealed record LanguageOptionItem(AppLanguage Language, string DisplayName, ImageSource? FlagImage);
+
+public sealed record ThemeOptionItem(AppThemeMode Mode, string DisplayName)
+{
+    public override string ToString() => DisplayName;
+}
 
 public sealed class IssueDisplayItem
 {
@@ -29,27 +37,30 @@ public sealed class IssueDisplayItem
 
     public string SeverityLabel => Source.Severity switch
     {
-        DiagnosticSeverity.Critical => "CRITICAL",
-        DiagnosticSeverity.Warning => "WARNING",
-        DiagnosticSeverity.Healthy => "HEALTHY",
-        _ => "INFO"
+        DiagnosticSeverity.Critical => ThemeAndLocalizationManager.Loc("SevCritical"),
+        DiagnosticSeverity.Warning => ThemeAndLocalizationManager.Loc("SevWarning"),
+        DiagnosticSeverity.Healthy => ThemeAndLocalizationManager.Loc("SevHealthy"),
+        _ => ThemeAndLocalizationManager.Loc("SevInfo")
     };
 
-    public Brush SeverityBrush => Source.Severity switch
+    public Brush SeverityBrush => ResolveBrush(Source.Severity switch
     {
-        DiagnosticSeverity.Critical => new SolidColorBrush(Color.FromRgb(0xEF, 0x44, 0x44)),
-        DiagnosticSeverity.Warning => new SolidColorBrush(Color.FromRgb(0xF5, 0x9E, 0x0B)),
-        DiagnosticSeverity.Healthy => new SolidColorBrush(Color.FromRgb(0x22, 0xC5, 0x5E)),
-        _ => new SolidColorBrush(Color.FromRgb(0x38, 0xBD, 0xF8))
-    };
+        DiagnosticSeverity.Critical => "CriticalBrush",
+        DiagnosticSeverity.Warning => "WarningBrush",
+        DiagnosticSeverity.Healthy => "HealthyBrush",
+        _ => "InfoBrush"
+    });
 
-    public Brush SeverityBgBrush => Source.Severity switch
+    public Brush SeverityBgBrush => ResolveBrush(Source.Severity switch
     {
-        DiagnosticSeverity.Critical => new SolidColorBrush(Color.FromRgb(0x3B, 0x16, 0x1A)),
-        DiagnosticSeverity.Warning => new SolidColorBrush(Color.FromRgb(0x38, 0x29, 0x10)),
-        DiagnosticSeverity.Healthy => new SolidColorBrush(Color.FromRgb(0x13, 0x33, 0x20)),
-        _ => new SolidColorBrush(Color.FromRgb(0x12, 0x2B, 0x3B))
-    };
+        DiagnosticSeverity.Critical => "BgSeverityCriticalBrush",
+        DiagnosticSeverity.Warning => "BgSeverityWarningBrush",
+        DiagnosticSeverity.Healthy => "BgSeverityHealthyBrush",
+        _ => "BgSeverityInfoBrush"
+    });
+
+    private static Brush ResolveBrush(string key) =>
+        Application.Current?.TryFindResource(key) as Brush ?? Brushes.Gray;
 }
 
 public sealed class ProfileDisplayItem
@@ -82,11 +93,18 @@ public partial class MainWindow : Window
     private TargetNetwork _diagTarget = TargetNetwork.CncOnline;
     private DiagnosticReport? _lastReport;
     private readonly string? _smokeTestOutputDir;
+    private readonly AppLanguage? _cliLangOverride;
+    private readonly AppThemeMode? _cliThemeOverride;
+    private bool _suppressChromeEvents;
 
-    public MainWindow(string? smokeTestOutputDir = null)
+    public MainWindow(string? smokeTestOutputDir = null, AppLanguage? cliLangOverride = null, AppThemeMode? cliThemeOverride = null)
     {
         _smokeTestOutputDir = smokeTestOutputDir;
+        _cliLangOverride = cliLangOverride;
+        _cliThemeOverride = cliThemeOverride;
         InitializeComponent();
+        ThemeAndLocalizationManager.ThemeOrLanguageChanged += OnThemeOrLanguageChanged;
+        Closed += (_, _) => ThemeAndLocalizationManager.ThemeOrLanguageChanged -= OnThemeOrLanguageChanged;
         Loaded += async (_, _) =>
         {
             InitializeState();
@@ -95,6 +113,85 @@ public partial class MainWindow : Window
                 await RunReadOnlySmokeTestAsync(_smokeTestOutputDir);
             }
         };
+    }
+
+    private void OnThemeOrLanguageChanged()
+    {
+        if (!IsLoaded) return;
+        PopulateThemeCombo();
+        UpdateSwitchNetworkCards();
+        UpdateMirrorCard();
+        UpdateShortcutsCard();
+        RunCheckup();
+        var selected = GetSelectedProfile();
+        if (selected is not null)
+        {
+            TxtCampaignUnlockNote.Text = ThemeAndLocalizationManager.LocFmt(
+                "CampaignSelectedNoteFmt", selected.Name, selected.Campaign.Summary);
+        }
+    }
+
+    private void PopulateLanguageAndThemeCombos()
+    {
+        _suppressChromeEvents = true;
+        try
+        {
+            var langItems = new List<LanguageOptionItem>
+            {
+                new(AppLanguage.English, "English", TryFindResource("FlagUS") as ImageSource),
+                new(AppLanguage.Hebrew, "עברית", TryFindResource("FlagIL") as ImageSource),
+                new(AppLanguage.Russian, "Русский", TryFindResource("FlagRU") as ImageSource)
+            };
+            LangCombo.ItemsSource = langItems;
+            var activeLang = _cliLangOverride.HasValue
+                ? LocalizationResolver.ResolveLanguage(_cliLangOverride.Value)
+                : ThemeAndLocalizationManager.ActiveLanguage;
+            LangCombo.SelectedItem = langItems.FirstOrDefault(i => i.Language == activeLang) ?? langItems[0];
+        }
+        finally
+        {
+            _suppressChromeEvents = false;
+        }
+
+        PopulateThemeCombo();
+    }
+
+    private void PopulateThemeCombo()
+    {
+        _suppressChromeEvents = true;
+        try
+        {
+            var activeMode = _cliThemeOverride ?? _settings.Theme;
+            var themeItems = new List<ThemeOptionItem>
+            {
+                new(AppThemeMode.System, ThemeAndLocalizationManager.Loc("ThemeSystem")),
+                new(AppThemeMode.Dark, ThemeAndLocalizationManager.Loc("ThemeDark")),
+                new(AppThemeMode.Light, ThemeAndLocalizationManager.Loc("ThemeLight"))
+            };
+            ThemeCombo.ItemsSource = themeItems;
+            ThemeCombo.SelectedItem = themeItems.FirstOrDefault(t => t.Mode == activeMode) ?? themeItems[0];
+        }
+        finally
+        {
+            _suppressChromeEvents = false;
+        }
+    }
+
+    private void OnLanguageSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_suppressChromeEvents || LangCombo.SelectedItem is not LanguageOptionItem item) return;
+        _settings.Language = item.Language;
+        _settingsSvc.Save(_settings);
+        ThemeAndLocalizationManager.ApplyLanguage(item.Language);
+        SetStatus(ThemeAndLocalizationManager.Loc("StatusReady"));
+    }
+
+    private void OnThemeSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_suppressChromeEvents || ThemeCombo.SelectedItem is not ThemeOptionItem item) return;
+        _settings.Theme = item.Mode;
+        _settingsSvc.Save(_settings);
+        ThemeAndLocalizationManager.ApplyTheme(item.Mode);
     }
 
     private async Task RunReadOnlySmokeTestAsync(string outputDir)
@@ -149,6 +246,7 @@ public partial class MainWindow : Window
         ChkInheritCampaign.IsChecked = _settings.InheritCampaignOnCreate;
         ChkSmartMirror.IsChecked = _settings.AutoCreateMirrorOnBattleNetSwitch;
 
+        PopulateLanguageAndThemeCombos();
         RefreshInstallations();
         UpdateSwitchNetworkCards();
         UpdateShortcutsCard();
@@ -170,7 +268,7 @@ public partial class MainWindow : Window
         else
         {
             _selectedInstall = null;
-            InstallPathLabel.Text = "No RA3 folder found — click Browse...";
+            InstallPathLabel.Text = ThemeAndLocalizationManager.Loc("SidebarNoInstallFound");
             MirrorBadgeBorder.Visibility = Visibility.Collapsed;
         }
     }
@@ -229,15 +327,15 @@ public partial class MainWindow : Window
         BtnEnableMirror.Visibility = status.IsActive ? Visibility.Collapsed : Visibility.Visible;
         BtnRevertMirror.Visibility = status.IsActive ? Visibility.Visible : Visibility.Collapsed;
         TxtMirrorStatusDesc.Text = status.IsActive
-            ? $"Active at: {status.MirrorPath}. RA3 Battle.net launches from this clean ~10 MB mirror while your primary folder stays untouched for C&C:Online. Doctor also closes Battle.net automatically when switching to C&C:Online so NativeDll.dll cannot auto-inject."
-            : "Creates a lightweight NTFS hardlink mirror ('Red Alert 3 - BattleNet') with clean 1.12 + 4GB LAA and ZERO dsound.dll/Tacitus files, then closes & updates RA3 Battle.net to use it. Combined with Doctor's auto-injector guard, neither network can ever conflict with the other!";
+            ? ThemeAndLocalizationManager.LocFmt("MirrorDescActiveFmt", status.MirrorPath ?? "")
+            : ThemeAndLocalizationManager.Loc("MirrorDescInactive");
     }
 
     private void UpdateSwitchNetworkCards()
     {
         var activeBorder = (Brush)FindResource("GoldBrightBrush");
         var idleBorder = (Brush)FindResource("BorderInkBrush");
-        var activeBg = new SolidColorBrush(Color.FromRgb(0x2E, 0x1E, 0x24));
+        var activeBg = (Brush)FindResource("BgCardSelectedBrush");
         var idleBg = (Brush)FindResource("BgCardBrush");
 
         CardCco.BorderBrush = _switchTarget == TargetNetwork.CncOnline ? activeBorder : idleBorder;
@@ -251,11 +349,11 @@ public partial class MainWindow : Window
 
         string netLabel = _switchTarget switch
         {
-            TargetNetwork.CncOnline => "C&C:Online",
-            TargetNetwork.Ra3BattleNet => "RA3 Battle.net",
-            _ => "Offline / Campaign"
+            TargetNetwork.CncOnline => ThemeAndLocalizationManager.Loc("NetCco"),
+            TargetNetwork.Ra3BattleNet => ThemeAndLocalizationManager.Loc("NetBn"),
+            _ => ThemeAndLocalizationManager.Loc("NetOfflineCampaign")
         };
-        BtnPrepareAndLaunch.Content = $"Prepare & Launch {netLabel}";
+        BtnPrepareAndLaunch.Content = ThemeAndLocalizationManager.LocFmt("BtnPrepareAndLaunchFmt", netLabel);
 
         var current = _profileSvc.GetCurrentProfileName();
         if (_switchTarget == TargetNetwork.CncOnline)
@@ -266,8 +364,8 @@ public partial class MainWindow : Window
                 : ProfileService.SuggestDefaultProfileName(current, TargetNetwork.CncOnline);
             TxtTargetProfileName.IsEnabled = true;
             TxtProfileHint.Text = !string.IsNullOrWhiteSpace(mapped)
-                ? $"Will activate existing C&C:Online profile '{mapped}'."
-                : $"Will create new profile inheriting graphics/hotkeys from '{(string.IsNullOrWhiteSpace(current) ? "default" : current)}'.";
+                ? ThemeAndLocalizationManager.LocFmt("HintExistingCcoFmt", mapped)
+                : ThemeAndLocalizationManager.LocFmt("HintCreateProfileFmt", string.IsNullOrWhiteSpace(current) ? "default" : current);
         }
         else if (_switchTarget == TargetNetwork.Ra3BattleNet)
         {
@@ -277,14 +375,14 @@ public partial class MainWindow : Window
                 : ProfileService.SuggestDefaultProfileName(current, TargetNetwork.Ra3BattleNet);
             TxtTargetProfileName.IsEnabled = true;
             TxtProfileHint.Text = !string.IsNullOrWhiteSpace(mapped)
-                ? $"Will activate existing Battle.net profile '{mapped}'."
-                : $"Will create new profile inheriting graphics/hotkeys from '{(string.IsNullOrWhiteSpace(current) ? "default" : current)}'.";
+                ? ThemeAndLocalizationManager.LocFmt("HintExistingBnFmt", mapped)
+                : ThemeAndLocalizationManager.LocFmt("HintCreateProfileFmt", string.IsNullOrWhiteSpace(current) ? "default" : current);
         }
         else
         {
             TxtTargetProfileName.Text = string.IsNullOrWhiteSpace(current) ? "(Current Active)" : current;
             TxtTargetProfileName.IsEnabled = false;
-            TxtProfileHint.Text = "Keeps your current active profile for campaign / skirmish.";
+            TxtProfileHint.Text = ThemeAndLocalizationManager.Loc("HintOfflineProfile");
         }
 
         UpdateSmartMirrorVisibility();
@@ -310,12 +408,12 @@ public partial class MainWindow : Window
         var st = _shortcutSvc.GetStatus();
         bool any = st.HasCncOnlineShortcut || st.HasBattleNetShortcut;
         BtnCreateShortcuts.Content = (st.HasCncOnlineShortcut && st.HasBattleNetShortcut)
-            ? "Recreate Quick-Launch Shortcuts"
-            : "Create Quick-Launch Shortcuts";
+            ? ThemeAndLocalizationManager.Loc("BtnRecreateShortcuts")
+            : ThemeAndLocalizationManager.Loc("BtnCreateShortcuts");
         BtnRemoveShortcuts.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
         TxtShortcutsDesc.Text = (st.HasCncOnlineShortcut && st.HasBattleNetShortcut)
-            ? "Active on Desktop: 'Play RA3 - C&C Online' and 'Play RA3 - Battle.net'. Double-click either shortcut for 1-click zero-conflict switching & launch!"
-            : "Creates 'Play RA3 - C&C Online' and 'Play RA3 - Battle.net' Desktop shortcuts that switch profiles, close background Battle.net auto-injectors, and launch cleanly in under 1 second — without even opening Doctor.";
+            ? ThemeAndLocalizationManager.Loc("ShortcutsDescActive")
+            : ThemeAndLocalizationManager.Loc("ShortcutsDescInactive");
     }
 
     private void OnSelectCcoCard(object sender, MouseButtonEventArgs e)
@@ -549,7 +647,7 @@ public partial class MainWindow : Window
 
         var profiles = _profileSvc.LoadProfiles(_settings);
         var active = _profileSvc.GetCurrentProfileName();
-        var reportText = SupportReportService.BuildRedactedReport(_lastReport, "1.1.0", profiles.Count, active);
+        var reportText = SupportReportService.BuildRedactedReport(_lastReport, "1.2.0", profiles.Count, active);
         Clipboard.SetText(reportText);
         SetStatus("Copied redacted Diagnostic Support Report to clipboard (ready to paste in Discord).");
         MessageBox.Show("Copied clean, redacted Diagnostic Support Report to your clipboard!\n\n(Your Windows username and login details are automatically stripped — safe to paste in Discord.)",
@@ -588,34 +686,35 @@ public partial class MainWindow : Window
 
         string netLabel = _diagTarget switch
         {
-            TargetNetwork.CncOnline => "C&C:Online",
-            TargetNetwork.Ra3BattleNet => "RA3 Battle.net",
-            _ => "Offline / General"
+            TargetNetwork.CncOnline => ThemeAndLocalizationManager.Loc("NetCco"),
+            TargetNetwork.Ra3BattleNet => ThemeAndLocalizationManager.Loc("NetBn"),
+            _ => ThemeAndLocalizationManager.Loc("NetOffline")
         };
 
-        TxtDiagSummary.Text = $"{netLabel}: {_lastReport.CriticalCount} Critical · {_lastReport.WarningCount} Warnings · {_lastReport.HealthyCount} Healthy";
+        TxtDiagSummary.Text = ThemeAndLocalizationManager.LocFmt(
+            "DiagSummaryFmt", netLabel, _lastReport.CriticalCount, _lastReport.WarningCount, _lastReport.HealthyCount);
         TxtDiagInspectedPath.Text = _lastReport.UsingZeroConflictMirror
-            ? $"Inspecting Zero-Conflict Mirror: {_lastReport.InspectedPath}"
-            : $"Inspecting: {_lastReport.InspectedPath}";
+            ? ThemeAndLocalizationManager.LocFmt("DiagInspectingMirrorFmt", _lastReport.InspectedPath)
+            : ThemeAndLocalizationManager.LocFmt("DiagInspectingFmt", _lastReport.InspectedPath);
 
         // Update Dr. Natasha sidebar speech pill
         if (_lastReport.CriticalCount > 0)
         {
             HealthDot.Fill = (Brush)FindResource("CriticalBrush");
-            HealthHeadline.Text = $"{_lastReport.CriticalCount} Critical Conflict(s)";
-            HealthSubtext.Text = $"For {netLabel} — open Doctor tab to fix cleanly.";
+            HealthHeadline.Text = ThemeAndLocalizationManager.LocFmt("HealthCriticalFmt", _lastReport.CriticalCount);
+            HealthSubtext.Text = ThemeAndLocalizationManager.LocFmt("HealthCriticalSubFmt", netLabel);
         }
         else if (_lastReport.WarningCount > 0)
         {
             HealthDot.Fill = (Brush)FindResource("WarningBrush");
-            HealthHeadline.Text = $"{_lastReport.WarningCount} Warning(s) Found";
-            HealthSubtext.Text = $"For {netLabel} — quick 1-click fixes available.";
+            HealthHeadline.Text = ThemeAndLocalizationManager.LocFmt("HealthWarningFmt", _lastReport.WarningCount);
+            HealthSubtext.Text = ThemeAndLocalizationManager.LocFmt("HealthWarningSubFmt", netLabel);
         }
         else
         {
             HealthDot.Fill = (Brush)FindResource("HealthyBrush");
-            HealthHeadline.Text = $"Healthy for {netLabel}";
-            HealthSubtext.Text = "No conflicts detected. Ready to play!";
+            HealthHeadline.Text = ThemeAndLocalizationManager.LocFmt("HealthOkFmt", netLabel);
+            HealthSubtext.Text = ThemeAndLocalizationManager.Loc("HealthOkSub");
         }
     }
 
@@ -760,7 +859,8 @@ public partial class MainWindow : Window
     {
         var p = GetSelectedProfile();
         if (p is not null)
-            TxtCampaignUnlockNote.Text = $"Selected profile: '{p.Name}' ({p.Campaign.Summary}). Unlocks all 27 missions directly in ProfileData.ini with automatic backup & 1-click Undo.";
+            TxtCampaignUnlockNote.Text = ThemeAndLocalizationManager.LocFmt(
+                "CampaignSelectedNoteFmt", p.Name, p.Campaign.Summary);
     }
 
     private void OnSetActiveProfileClick(object sender, RoutedEventArgs e)
